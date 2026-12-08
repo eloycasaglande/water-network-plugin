@@ -23,6 +23,14 @@ button.tog.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)
 #view canvas{display:block;width:100%;height:100%;touch-action:none}
 #coord{position:absolute;right:10px;bottom:8px;font:12px ui-monospace,Consolas,monospace;color:var(--mut);background:var(--panel);padding:2px 8px;border-radius:4px;border:1px solid var(--line)}
 #tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+#pImg{position:absolute;left:10px;top:10px;z-index:5;width:236px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px 8px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:calc(100% - 50px);overflow:auto}
+#pImg .ph{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#pImg .ph button{padding:0 8px;line-height:20px}
+#pImg .pg{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+#pImg input[type=number],#pImg select{padding:3px 6px}
+#pImg input[type=range]{width:100%}
+#pImg .btns{margin-top:8px}#pImg .btns button{padding:3px 8px;font-size:12px}
+#pImg label.ck{display:flex;gap:6px;align-items:center;margin:6px 0 0}
 #selrect{position:absolute;border:2px dashed var(--acc);background:rgba(31,111,178,.15);pointer-events:none}
 .hide{display:none!important}
 .dd{position:relative}
@@ -98,6 +106,7 @@ h3{margin:10px 0 0;font-size:14px}
   <button data-cmd="LIMPAR">Limpar</button>
   <button class="pri" data-cmd="SALVAR" title="Salva o projeto num arquivo no seu computador">Salvar</button>
   <button data-cmd="ABRIR" title="Abre um projeto salvo no seu computador">Abrir</button>
+  <button data-cmd="IMAGEM" title="Coloca uma imagem ou PDF (planta do projeto) sob a rede para você desenhar por cima">Imagem/PDF</button>
   <span class="sep"></span>
   <button data-cmd="VISTA">Iso</button>
   <button data-cmd="PLANTA">Planta</button>
@@ -109,12 +118,36 @@ h3{margin:10px 0 0;font-size:14px}
   <span class="sep"></span>
   <button id="ajuda" title="Ajuda: comandos e atalhos" aria-label="Ajuda" style="font-weight:700;border-radius:50%;width:30px;height:30px;padding:0">?</button>
   <input type="file" id="file" accept=".json,application/json" class="hide">
+  <input type="file" id="fileImg" accept="image/*,application/pdf,.pdf" class="hide">
 </div>
 <div id="main">
   <div id="view"></div>
   <div id="tip" class="hide"></div>
   <div id="hov" class="hide"></div>
   <div id="selrect" class="hide"></div>
+  <div id="pImg" class="hide">
+    <div class="ph"><b>Imagem de fundo</b><button id="piMin" title="Recolher/expandir">–</button></div>
+    <div id="piCorpo">
+      <select id="piSel" title="Imagem em edição"></select>
+      <div class="pg">
+        <div><label for="piW">Largura (cm)</label><input id="piW" type="number" step="any" min="0"></div>
+        <div><label for="piH">Altura (cm)</label><input id="piH" type="number" step="any" min="0"></div>
+        <div><label for="piX">Centro X (cm)</label><input id="piX" type="number" step="any"></div>
+        <div><label for="piY">Centro Y (cm)</label><input id="piY" type="number" step="any"></div>
+        <div><label for="piR">Rotação (°)</label><input id="piR" type="number" step="any"></div>
+      </div>
+      <label class="ck"><input type="checkbox" id="piProp" checked> Manter proporção</label>
+      <label for="piO">Opacidade: <b id="piOv"></b></label>
+      <input id="piO" type="range" min="5" max="100" step="1">
+      <div class="btns">
+        <button id="piCal" class="pri" title="Clique 2 pontos de uma medida conhecida e digite a distância real">Calibrar escala</button>
+        <button id="piMov" title="Mover a imagem escolhendo ponto base e destino (ou arraste a imagem selecionada)">Mover</button>
+        <button id="piVis">Ocultar</button>
+        <button id="piAdd" title="Adicionar outra imagem ou PDF">+ Outra</button>
+        <button id="piDel" title="Exclui esta imagem (ou selecione-a e tecle Delete)">Excluir</button>
+      </div>
+    </div>
+  </div>
   <div id="coord"></div>
 </div>
 <div id="cmd">
@@ -161,6 +194,7 @@ h3{margin:10px 0 0;font-size:14px}
     <tr><td><b>DESFAZER</b> (ou <b>U</b>)</td><td>Remove o último elemento criado.</td></tr>
     <tr><td><b>SELEÇÃO</b> / <b>APAGAR</b></td><td>Com nenhum comando em andamento, clique num tubo ou peça para selecioná-lo (fica laranja) ou segure o botão esquerdo e arraste um retângulo: da esquerda para a direita pega só o que ficar inteiro dentro; da direita para a esquerda pega tudo que encostar. Shift/Ctrl soma à seleção. <b>Delete</b> (ou o botão Apagar) apaga o selecionado e o que estiver ligado depois dele; Esc limpa a seleção.</td></tr>
     <tr><td><b>LIMPAR</b></td><td>Apaga toda a rede (pede confirmação).</td></tr>
+    <tr><td><b>IMAGEM</b> (Imagem/PDF)</td><td>Coloca uma imagem (PNG, JPG…) ou uma página de PDF sob a rede, para você desenhar por cima da planta do projeto. Aparece o painel <i>Imagem de fundo</i> para ajustar largura/altura, posição, rotação e <b>opacidade</b> (reduza para a tubulação se destacar). <b>Calibrar escala</b>: clique em 2 pontos de uma medida conhecida na planta e digite a distância real. Clique na imagem para selecioná-la (borda laranja) e arraste para mover; <b>Delete</b> ou o botão Excluir remove. A imagem é salva junto com o projeto (SALVAR) e impressa por baixo da rede.</td></tr>
     <tr><td><b>SALVAR</b> / <b>ABRIR</b></td><td><b>Salvar</b> grava o projeto num arquivo .json no seu computador (o navegador pode perguntar onde guardar) e <b>Abrir</b> carrega um arquivo salvo antes. A rede também é guardada automaticamente neste navegador a cada alteração e volta quando você reabre a página.</td></tr>
     <tr><td><b>EXPORTAR</b> / <b>IMPORTAR</b></td><td>Baixa a rede em um arquivo .json (para guardar ou enviar) e abre um arquivo .json.</td></tr>
     <tr><td><b>VISTA</b>, <b>PLANTA</b>, <b>FRENTE</b>, <b>ZOOM</b></td><td>Vista isométrica, vista de cima, vista de frente e enquadrar tudo.</td></tr>
@@ -348,8 +382,12 @@ const plano=new THREE.Group(); plano.add(folha,grid); plano.position.z=-15; scen
 function ajustaPlano(){
   const box=new THREE.Box3().setFromObject(raiz);
   plano.position.z=box.isEmpty()?-15:box.min.z-0.3;
+  imgGrp.position.z=plano.position.z+0.1;
 }
 const raiz=new THREE.Group(); scene.add(raiz);
+// imagens/PDF de fundo (planta do projeto): ficam logo acima do plano e abaixo da rede
+const imgGrp=new THREE.Group(); imgGrp.position.z=plano.position.z+0.1; scene.add(imgGrp);
+const imgs=[]; let imgAtual=null, imgSel=false, imgDrag=null, imgNext=1;
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
 function ajusta(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -906,7 +944,7 @@ inp.addEventListener('keydown',e=>{
   else if(e.key==='z'&&e.ctrlKey&&pend&&(pend.o.kw||[]).includes('Desfazer')){e.preventDefault();resolveTexto('Desfazer')}
 });
 addEventListener('keydown',e=>{
-  if(e.target===inp||e.target.closest('dialog')) return;
+  if(e.target===inp||e.target.closest('dialog')||e.target.closest('#pImg')) return;
   if(e.key==='Escape'){if(pend)cancela();else limpaSel()}
   else if(e.key==='Delete'&&!pend&&!ocupado){e.preventDefault();apagarSel()}
   else if(e.key==='F8'){e.preventDefault();alterna('orto')}
@@ -969,6 +1007,10 @@ function dirDireta(){ // direcao usada ao digitar so uma distancia
 }
 canvas.addEventListener('pointermove',ev=>{
   const b=canvas.getBoundingClientRect();
+  if(imgDrag&&(ev.buttons&1)){ // arrastando a imagem selecionada
+    const p=planoImg(ev); if(p){imgAtual.x=imgDrag.x0+p.x-imgDrag.p0.x;imgAtual.y=imgDrag.y0+p.y-imgDrag.p0.y;aplicaImg(imgAtual);camposImg()}
+    return;
+  }
   if(!pend&&down&&down.b===0&&(ev.buttons&1)){ // arrastando = retangulo de selecao
     const x0=down.x-b.left,y0=down.y-b.top,x1=ev.clientX-b.left,y1=ev.clientY-b.top,r=$('selrect');
     if(Math.hypot(x1-x0,y1-y0)>4){
@@ -999,10 +1041,17 @@ canvas.addEventListener('pointermove',ev=>{
   marca.visible=r.snap; if(r.snap){marca.position.copy(r.p);const s=Math.max(camera.position.distanceTo(r.p)*0.012,0.02);marca.scale.setScalar(s)}
 });
 let down=null;
-canvas.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,b:ev.button}});
+canvas.addEventListener('pointerdown',ev=>{
+  down={x:ev.clientX,y:ev.clientY,b:ev.button}; imgDrag=null;
+  if(!pend&&ev.button===0&&imgSel&&imgAtual&&imgAtual.vis&&hitImg(ev)===imgAtual){
+    mouseRay(ev); if(ray.intersectObjects(raiz.children,true).length) return;
+    const p=planoImg(ev); if(p) imgDrag={p0:p,x0:imgAtual.x,y0:imgAtual.y};
+  }
+});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerup',ev=>{
   if(!down) return; const d0=down, moved=Math.hypot(ev.clientX-down.x,ev.clientY-down.y)>4, bt=down.b; down=null;
+  if(imgDrag){imgDrag=null;if(moved){mudouImg();return}}
   if(!pend&&bt===0){$('selrect').classList.add('hide');if(moved)selecionaRect(d0,ev);else selecionaClique(ev);return}
   if(moved||!pend) return;
   const o=pend.o, b=canvas.getBoundingClientRect(), sx=ev.clientX-b.left, sy=ev.clientY-b.top;
@@ -1039,7 +1088,7 @@ function atualizaMat(o){
   const b=o.userData.m0;
   o.material=o.userData.sel?matSelH(b):(o.userData.hv?hiMat(b):b);
 }
-function limpaSel(){for(const id of sel){const e=byId(id);if(e)pintaSel(e,false)}sel.clear()}
+function limpaSel(){for(const id of sel){const e=byId(id);if(e)pintaSel(e,false)}sel.clear();if(imgSel)selImg(null)}
 function alternaSel(e,soAdd){
   if(sel.has(e.id)&&!soAdd){sel.delete(e.id);pintaSel(e,false)}else{sel.add(e.id);pintaSel(e,true)}
 }
@@ -1048,7 +1097,12 @@ function selecionaClique(ev){
   mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true); let el=null;
   for(const h of hits){let g=h.object;while(g&&g.userData.id==null)g=g.parent;if(g){el=byId(g.userData.id);break}}
   const mais=ev.shiftKey||ev.ctrlKey;
-  if(!el){if(!mais)limpaSel();return}
+  if(!el){
+    const h=mais?null:hitImg(ev);
+    if(!mais){limpaSel(); if(h) selImg(h)}
+    return;
+  }
+  if(imgSel) selImg(null);
   if(!mais){limpaSel();alternaSel(el,true)}
   else alternaSel(el);
   infoSel();
@@ -1057,7 +1111,7 @@ function selecionaRect(d0,ev){
   const b=canvas.getBoundingClientRect();
   const xa=Math.min(d0.x,ev.clientX),xb=Math.max(d0.x,ev.clientX),ya=Math.min(d0.y,ev.clientY),yb=Math.max(d0.y,ev.clientY);
   const janela=ev.clientX>=d0.x; // esquerda->direita: so o que esta inteiro dentro; direita->esquerda: o que encosta
-  if(!(ev.shiftKey||ev.ctrlKey)) limpaSel();
+  if(!(ev.shiftKey||ev.ctrlKey)) limpaSel(); else if(imgSel) selImg(null);
   const box=new THREE.Box3(), q=new V3();
   for(const e of rede){
     box.setFromObject(e.grupo); if(box.isEmpty()) continue;
@@ -1074,6 +1128,7 @@ function selecionaRect(d0,ev){
   infoSel();
 }
 function apagarSel(){
+  if(!sel.size&&imgSel&&imgAtual){excluiImg(imgAtual);return}
   if(!sel.size){msg('Nada selecionado. Clique num elemento ou arraste um retângulo para selecionar.','warn');return}
   const ids=new Set(sel); let mudou=true;
   while(mudou){mudou=false;for(const e of rede)if(!ids.has(e.id)&&e.from&&ids.has(e.from.id)){ids.add(e.id);mudou=true}}
@@ -1263,7 +1318,7 @@ function cmdLimpar(){if(!rede.length||confirm('Apagar toda a rede?')){limpar();m
 const COMANDOS={
   REDE:cmdRede, CONTINUAR:cmdContinuar, QUANT:cmdQuant, IMPRIMIR:cmdImprimir, IMPRIMIRPB:cmdImprimirPB,
   VISTA:()=>vista('iso'), PLANTA:()=>vista('planta'), FRENTE:()=>vista('frente'), ZOOM:()=>vista('fit'),
-  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
+  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
 };
 async function executar(nome){
   if(ocupado){msg('Termine ou cancele (Esc) o comando atual.','warn');return}
@@ -1276,10 +1331,10 @@ function executarTexto(txt){
   let t=norm(txt.trim()).replace(/^agua_/,''); if(!t&&ultimoCmd){executar(ultimoCmd);return}
   if(!t) return;
   const nomes=Object.keys(COMANDOS), n=nomes.find(x=>norm(x)===t)||(nomes.filter(x=>norm(x).startsWith(t)).length===1?nomes.find(x=>norm(x).startsWith(t)):null);
-  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, QUANT, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, SALVAR, ABRIR, EXPORTAR, IMPORTAR)','warn');
+  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, QUANT, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, SALVAR, ABRIR, IMAGEM, EXPORTAR, IMPORTAR)','warn');
 }
 // Com um comando em andamento (ex.: dentro da REDE), estes botoes continuam funcionando sem atrapalhar.
-const SEGUROS=['QUANT','IMPRIMIR','IMPRIMIRPB','SALVAR','EXPORTAR','VISTA','PLANTA','FRENTE','ZOOM'];
+const SEGUROS=['IMAGEM','QUANT','IMPRIMIR','IMPRIMIRPB','SALVAR','EXPORTAR','VISTA','PLANTA','FRENTE','ZOOM'];
 const mnImp=$('mnImp');
 $('btImp').onclick=ev=>{ev.stopPropagation();const a=mnImp.classList.toggle('hide');$('btImp').setAttribute('aria-expanded',String(!a))};
 addEventListener('click',()=>mnImp.classList.add('hide'));
@@ -1298,6 +1353,7 @@ const VISTAS={iso:new THREE.Vector3(-1,-1,.8),planta:new THREE.Vector3(0,-.0005,
 let ultimaVista=VISTAS.iso;
 function enquadrar(dir){
   const box=new THREE.Box3().setFromObject(raiz);
+  if(box.isEmpty()&&imgs.some(r=>r.vis)) box.setFromObject(imgGrp);
   let c=new THREE.Vector3(0,0,0),rad=300;
   if(!box.isEmpty()){c=box.getCenter(new THREE.Vector3());rad=Math.max(box.getBoundingSphere(new THREE.Sphere()).radius,20)}
   const dist=rad/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.05;
@@ -1535,14 +1591,185 @@ function pedirPeca(dn,matl){
   });
 }
 
+/* ---------- Imagem / PDF de fundo ---------- */
+const CHAVE_IMG='redesagua.imagens';
+const pi={sel:$('piSel'),w:$('piW'),h:$('piH'),x:$('piX'),y:$('piY'),r:$('piR'),o:$('piO'),ov:$('piOv'),prop:$('piProp')};
+const imgDados=r=>({nome:r.nome,url:r.url,w:r.w,h:r.h,x:r.x,y:r.y,rot:r.rot,op:r.op,vis:r.vis});
+const imgsDados=()=>imgs.map(imgDados);
+function criaImg(d){
+  return new Promise((ok,err)=>{
+    const im=new Image();
+    im.onerror=()=>err(new Error('imagem inválida'));
+    im.onload=()=>{
+      const tex=new THREE.Texture(im); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8; tex.needsUpdate=true;
+      const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:d.op,side:THREE.DoubleSide,depthWrite:false}));
+      const borda=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new V3(-.5,-.5,0),new V3(.5,-.5,0),new V3(.5,.5,0),new V3(-.5,.5,0)]),new THREE.LineBasicMaterial({color:0xff8a00,depthTest:false}));
+      borda.renderOrder=12; borda.visible=false; mesh.add(borda);
+      const r={id:imgNext++,nome:d.nome||'imagem',url:d.url,w:d.w,h:d.h,x:d.x||0,y:d.y||0,rot:d.rot||0,op:d.op==null?.6:d.op,vis:d.vis!==false,mesh,borda};
+      mesh.userData.rec=r; imgGrp.add(mesh); imgs.push(r); aplicaImg(r); ok(r);
+    };
+    im.src=d.url;
+  });
+}
+function aplicaImg(r){
+  const m=r.mesh; m.scale.set(r.w,r.h,1); m.position.set(r.x,r.y,0); m.rotation.z=THREE.MathUtils.degToRad(r.rot);
+  m.material.opacity=r.op; m.visible=r.vis;
+}
+function descartaImg(r){imgGrp.remove(r.mesh);r.mesh.geometry.dispose();r.borda.geometry.dispose();r.borda.material.dispose();if(r.mesh.material.map)r.mesh.material.map.dispose();r.mesh.material.dispose()}
+function limpaImgs(){while(imgs.length)descartaImg(imgs.pop());imgAtual=null;imgSel=false}
+async function carregaImgsDados(arr){
+  limpaImgs();
+  try{for(const d of arr) await criaImg(d)}catch(err){msg('Não foi possível restaurar a imagem de fundo: '+err.message,'warn')}
+  imgAtual=imgs[0]||null; painelImg();
+  if(imgs.length&&!rede.length) verImg(imgAtual);
+  if(imgs.length) msg(`${imgs.length} imagem(ns) de fundo carregada(s).`,'ok');
+}
+function selImg(r){
+  imgSel=!!r; if(r) imgAtual=r;
+  for(const x of imgs) x.borda.visible=imgSel&&x===imgAtual&&x.vis;
+  painelImg();
+}
+function painelImg(){
+  $('pImg').classList.toggle('hide',!imgs.length);
+  if(!imgs.length) return;
+  if(!imgAtual||!imgs.includes(imgAtual)) imgAtual=imgs[0];
+  pi.sel.replaceChildren(...imgs.map((r,i)=>{const o=document.createElement('option');o.value=r.id;o.textContent=`${i+1}. ${r.nome}`;return o}));
+  pi.sel.value=imgAtual.id; camposImg();
+}
+function camposImg(){
+  const r=imgAtual; if(!r) return; const n=v=>+v.toFixed(2);
+  pi.w.value=n(r.w); pi.h.value=n(r.h); pi.x.value=n(r.x); pi.y.value=n(r.y); pi.r.value=n(r.rot);
+  pi.o.value=Math.round(r.op*100); pi.ov.textContent=Math.round(r.op*100)+'%';
+  $('piVis').textContent=r.vis?'Ocultar':'Mostrar';
+}
+let tImg=null, avisouImg=false;
+function mudouImg(){
+  clearTimeout(tImg);
+  tImg=setTimeout(()=>{
+    try{if(imgs.length)localStorage.setItem(CHAVE_IMG,JSON.stringify(imgsDados()));else localStorage.removeItem(CHAVE_IMG)}
+    catch(err){if(!avisouImg){avisouImg=true;msg('Aviso: a imagem é grande demais para ficar guardada automaticamente neste navegador. Use SALVAR para não perdê-la.','warn')}}
+  },500);
+}
+function verImg(r){
+  const th=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const dist=Math.max(r.h/2/th,r.w/2/(th*camera.aspect))*1.1;
+  const c=new V3(r.x,r.y,imgGrp.position.z);
+  camera.position.copy(c).addScaledVector(VISTAS.planta.clone().normalize(),dist);
+  controls.target.copy(c); camera.near=Math.max(dist/2000,0.1); camera.far=dist*60; camera.updateProjectionMatrix(); controls.update();
+}
+function excluiImg(r){
+  if(!confirm(`Excluir a imagem "${r.nome}"?`)) return;
+  const i=imgs.indexOf(r); if(i<0) return;
+  imgs.splice(i,1); descartaImg(r); imgSel=false; imgAtual=imgs[0]||null;
+  painelImg(); mudouImg(); msg('Imagem excluída.','ok');
+}
+function hitImg(ev){
+  mouseRay(ev);
+  const h=ray.intersectObjects(imgs.filter(r=>r.vis).map(r=>r.mesh),false);
+  return h.length?h[0].object.userData.rec:null;
+}
+function planoImg(ev){ // ponto do mouse no plano horizontal da imagem
+  mouseRay(ev); if(Math.abs(ray.ray.direction.z)<0.2) return null;
+  return ray.ray.intersectPlane(new THREE.Plane(new V3(0,0,1),-imgGrp.position.z),new V3());
+}
+function vistaDeCima(){
+  const v=new V3(); camera.getWorldDirection(v);
+  if(Math.abs(v.z)<0.35){msg('Use a vista Planta (ou Iso) para marcar pontos sobre a imagem.','warn');return false}
+  return true;
+}
+async function cmdCalibrarImg(){
+  const r=imgAtual; if(!r){msg('Não há imagem de fundo. Use Imagem/PDF.','warn');return}
+  if(!vistaDeCima()) return;
+  const o0=estado.orto,s0=estado.snap; estado.orto=false; estado.snap=false;
+  try{
+    const a=await pedir({tipo:'ponto',msg:'Calibrar: clique o 1º ponto de uma medida conhecida na imagem:'}); if(a.t!=='pt') return;
+    const b=await pedir({tipo:'ponto',msg:'Clique o 2º ponto:',base:a.v}); if(b.t!=='pt') return;
+    const med=a.v.distanceTo(b.v); if(med<1e-6){msg('Os dois pontos coincidem.','warn');return}
+    const d=await pedir({tipo:'num',msg:`Distância real entre os pontos, em cm (medido hoje: ${fmt(med)}):`}); if(d.t!=='num'||!(d.v>0)) return;
+    const k=d.v/med; r.x=a.v.x+(r.x-a.v.x)*k; r.y=a.v.y+(r.y-a.v.y)*k; r.w*=k; r.h*=k;
+    aplicaImg(r); camposImg(); mudouImg(); msg(`Escala ajustada (×${fmt(k)}). Largura da imagem: ${fmt(r.w)} cm.`,'ok');
+  }finally{estado.orto=o0;estado.snap=s0}
+}
+async function cmdMoverImg(){
+  const r=imgAtual; if(!r){msg('Não há imagem de fundo. Use Imagem/PDF.','warn');return}
+  if(!vistaDeCima()) return;
+  const a=await pedir({tipo:'ponto',msg:'Mover imagem: ponto base:'}); if(a.t!=='pt') return;
+  const b=await pedir({tipo:'ponto',msg:'Ponto de destino:',base:a.v}); if(b.t!=='pt') return;
+  r.x+=b.v.x-a.v.x; r.y+=b.v.y-a.v.y; aplicaImg(r); camposImg(); mudouImg(); msg('Imagem movida.','ok');
+}
+// carregamento de arquivo (imagem ou PDF) -> canvas -> JPEG guardado no projeto
+const MAXPX=4096;
+function carregaPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((ok,er)=>{
+    const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};
+    s.onerror=()=>er(new Error('não foi possível carregar o leitor de PDF (sem internet?)'));
+    document.head.appendChild(s);
+  });
+}
+async function pdfParaCanvas(f,cv){
+  const pdfjs=await carregaPdfJs(); const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
+  let n=1;
+  if(doc.numPages>1){const s=prompt(`O PDF tem ${doc.numPages} páginas. Qual página usar? (1 a ${doc.numPages})`,'1'); if(s===null) throw new Error('cancelado'); n=Math.min(doc.numPages,Math.max(1,parseInt(s)||1))}
+  const pg=await doc.getPage(n), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:MAXPX/Math.max(v1.width,v1.height)});
+  cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+  const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height);
+  await pg.render({canvasContext:c,viewport:vp}).promise;
+}
+async function imgParaCanvas(f,cv){
+  const u=URL.createObjectURL(f);
+  try{
+    const im=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>er(new Error('formato de imagem não suportado'));i.src=u});
+    const w0=im.naturalWidth,h0=im.naturalHeight; if(!w0||!h0) throw new Error('imagem sem dimensões');
+    const k=Math.min(1,MAXPX/Math.max(w0,h0)); cv.width=Math.round(w0*k); cv.height=Math.round(h0*k);
+    const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height); c.drawImage(im,0,0,cv.width,cv.height);
+  }finally{URL.revokeObjectURL(u)}
+}
+async function novaImgDeArquivo(f){
+  const cv=document.createElement('canvas');
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)) await pdfParaCanvas(f,cv); else await imgParaCanvas(f,cv);
+  const w=2000, t=controls.target;
+  const r=await criaImg({nome:f.name,url:cv.toDataURL('image/jpeg',.85),w,h:w*cv.height/cv.width,x:t.x,y:t.y,rot:0,op:.6,vis:true});
+  selImg(r); mudouImg(); if(!rede.length) verImg(r);
+  return r;
+}
+$('fileImg').onchange=async ev=>{
+  const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+  msg('Carregando '+f.name+'…','eco');
+  try{
+    const r=await novaImgDeArquivo(f);
+    msg(`Imagem colocada (${fmt(r.w)} × ${fmt(r.h)} cm). Use Calibrar escala para acertar as medidas; ajuste a opacidade no painel.`,'ok');
+  }catch(err){if(err.message==='cancelado')msg('Cancelado.','eco');else msg('Não foi possível carregar: '+err.message,'warn')}
+};
+const CAMPO={w:'w',h:'h',x:'x',y:'y',r:'rot'};
+for(const k of Object.keys(CAMPO)) pi[k].onchange=()=>{
+  const r=imgAtual; if(!r) return; const v=parseFloat(String(pi[k].value).replace(',','.'));
+  if(!isFinite(v)||((k==='w'||k==='h')&&v<=0)){camposImg();return}
+  if(k==='w'){const a=r.w/r.h; r.w=v; if(pi.prop.checked) r.h=v/a}
+  else if(k==='h'){const a=r.w/r.h; r.h=v; if(pi.prop.checked) r.w=v*a}
+  else r[CAMPO[k]]=v;
+  aplicaImg(r); camposImg(); mudouImg();
+};
+pi.o.oninput=()=>{if(!imgAtual)return;imgAtual.op=pi.o.value/100;aplicaImg(imgAtual);pi.ov.textContent=pi.o.value+'%'};
+pi.o.onchange=mudouImg;
+pi.sel.onchange=()=>{const r=imgs.find(x=>String(x.id)===pi.sel.value);if(r)selImg(r)};
+$('piMin').onclick=()=>{const c=$('piCorpo');c.classList.toggle('hide');$('piMin').textContent=c.classList.contains('hide')?'+':'–'};
+$('piCal').onclick=()=>executar('CALIBRARIMAGEM');
+$('piMov').onclick=()=>executar('MOVERIMAGEM');
+$('piAdd').onclick=()=>$('fileImg').click();
+$('piDel').onclick=()=>{if(imgAtual)excluiImg(imgAtual)};
+$('piVis').onclick=()=>{const r=imgAtual;if(!r)return;r.vis=!r.vis;aplicaImg(r);if(!r.vis)r.borda.visible=false;else if(imgSel)r.borda.visible=true;camposImg();mudouImg()};
+
 /* ---------- Salvar local / exportar ---------- */
 const CHAVE='redesagua.projeto', CHAVE_AUTO='redesagua.auto';
-const projetoJson=()=>JSON.stringify({app:'RedesAgua-Web',versao:3,unidade:'cm',salvo:new Date().toISOString(),cmds:rede.map(e=>e.cmd)});
+const projetoJson=(comImg=true)=>JSON.stringify(Object.assign({app:'RedesAgua-Web',versao:3,unidade:'cm',salvo:new Date().toISOString(),cmds:rede.map(e=>e.cmd)},comImg&&imgs.length?{imagens:imgsDados()}:{}));
 const hora=()=>new Date().toLocaleString('pt-BR');
 function carregarProjeto(texto){
   const j=JSON.parse(texto); if(j.app!=='RedesAgua-Web') throw new Error('arquivo inválido');
   if(j.versao<3) throw new Error('arquivo de uma versão antiga (em metros); refaça a rede em cm');
   limpar(); for(const c of j.cmds) if(!adicionar(c)) throw new Error('falha ao reconstruir a rede');
+  if(Array.isArray(j.imagens)) carregaImgsDados(j.imagens);
   enquadrar(VISTAS.iso);
   return j;
 }
@@ -1575,7 +1802,7 @@ function exportarArquivo(){
   msg('Arquivo rede-agua.json gerado.','ok');
 }
 let tAuto=null;
-function aoMudar(){clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson())}catch(err){}},400)}
+function aoMudar(){clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson(false))}catch(err){}},400)}
 $('file').onchange=async ev=>{
   const f=ev.target.files[0]; if(!f) return;
   try{carregarProjeto(await f.text());msg(`Projeto aberto: ${f.name} (${rede.length} elemento(s)).`,'ok')}catch(err){msg('Não foi possível importar: '+err.message,'warn')}
@@ -1693,6 +1920,7 @@ try{
   const t=localStorage.getItem(CHAVE_AUTO);
   if(t){const j=JSON.parse(t);if(j.versao>=3&&j.cmds&&j.cmds.length){carregarProjeto(t);msg(`Rede restaurada do último uso (${rede.length} elemento(s)). Use LIMPAR para começar do zero.`,'ok')}}
 }catch(err){console.error(err)}
+try{const t=localStorage.getItem(CHAVE_IMG);if(t)carregaImgsDados(JSON.parse(t))}catch(err){console.error(err)}
 promptEl.textContent='Comando:'; inp.focus();
 window.__rede={rede,adicionar,quantitativo,executar,executarTexto,construir,LISTA};
 
