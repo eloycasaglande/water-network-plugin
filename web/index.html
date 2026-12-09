@@ -16,6 +16,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Robo
 #bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 button{padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 button:hover{filter:brightness(.95)}
+button:disabled{opacity:.45;cursor:default;filter:none}
 button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
 button.tog.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 #main{position:relative;min-height:0}
@@ -101,7 +102,8 @@ h3{margin:10px 0 0;font-size:14px}
     </div>
   </div>
   <span class="sep"></span>
-  <button data-cmd="DESFAZER">Desfazer</button>
+  <button data-cmd="DESFAZER" id="btUndo" title="Desfaz a última alteração (Ctrl+Z)">↶ Desfazer</button>
+  <button data-cmd="REFAZER" id="btRedo" title="Refaz o que foi desfeito (Ctrl+Y)">↷ Refazer</button>
   <button data-cmd="APAGAR" title="Apaga o que está selecionado (tecla Delete)">Apagar</button>
   <button data-cmd="LIMPAR">Limpar</button>
   <button class="pri" data-cmd="SALVAR" title="Salva o projeto num arquivo no seu computador">Salvar</button>
@@ -191,7 +193,8 @@ h3{margin:10px 0 0;font-size:14px}
     <tr><td><b>QUANT</b></td><td>Mostra o quantitativo (tubos em metros, peças, parafusos, porcas, arruelas, anel de vedação ABf, juntas e avisos de ligação incompatível). Nas juntas flangeadas o kit (quantidade, rosca e comprimento do parafuso) segue a tabela NBR 7675 por DN e pela classe PN10 ou PN16 escolhida na janela e permite baixar em CSV.</td></tr>
     <tr><td><b>IMPRIMIR</b></td><td>Imprime o que está na tela, do jeito que está (mesma vista e zoom), sem a grade, pela janela de impressão do computador. Retrato ou paisagem é escolhido pela proporção da tela e a imagem é ajustada à folha. Enquadre a vista antes (Zoom ext., Iso, Planta...).</td></tr>
     <tr><td><b>IMPRIMIRPB</b></td><td>Igual ao IMPRIMIR, mas para impressora preto e branco: cada tipo de peça sai num tom de cinza bem diferente (tubo cinza médio, peças claras, registro bem escuro, ventosa quase branca...) e com contorno preto, para distinguir bem no papel A4.</td></tr>
-    <tr><td><b>DESFAZER</b> (ou <b>U</b>)</td><td>Remove o último elemento criado.</td></tr>
+    <tr><td><b>DESFAZER</b> (ou <b>U</b>, Ctrl+Z)</td><td>Volta atrás na última alteração (inclusive apagar e limpar). Pode ser repetido várias vezes.</td></tr>
+    <tr><td><b>REFAZER</b> (Ctrl+Y)</td><td>Refaz o que foi desfeito.</td></tr>
     <tr><td><b>SELEÇÃO</b> / <b>APAGAR</b></td><td>Com nenhum comando em andamento, clique num tubo ou peça para selecioná-lo (fica laranja) ou segure o botão esquerdo e arraste um retângulo: da esquerda para a direita pega só o que ficar inteiro dentro; da direita para a esquerda pega tudo que encostar. Shift/Ctrl soma à seleção. <b>Delete</b> (ou o botão Apagar) apaga o selecionado e o que estiver ligado depois dele; Esc limpa a seleção.</td></tr>
     <tr><td><b>LIMPAR</b></td><td>Apaga toda a rede (pede confirmação).</td></tr>
     <tr><td><b>IMAGEM</b> (Imagem/PDF)</td><td>Coloca uma imagem (PNG, JPG…) ou uma página de PDF sob a rede, para você desenhar por cima da planta do projeto. Aparece o painel <i>Imagem de fundo</i> para ajustar largura/altura, posição, rotação e <b>opacidade</b> (reduza para a tubulação se destacar). <b>Calibrar escala</b>: clique em 2 pontos de uma medida conhecida na planta e digite a distância real. Clique na imagem para selecioná-la (borda laranja) e arraste para mover; <b>Delete</b> ou o botão Excluir remove. A imagem é salva junto com o projeto (SALVAR) e impressa por baixo da rede.</td></tr>
@@ -202,7 +205,7 @@ h3{margin:10px 0 0;font-size:14px}
   <h3>Durante a rede</h3>
   <table>
     <tr><td>Clique no desenho</td><td>Define o próximo ponto. Se a direção mudar, pergunta o ângulo da curva.</td></tr>
-    <tr><td>Digitar um número</td><td>Distância em centímetros, na direção em que o cursor está apontando.</td></tr>
+    <tr><td>Digitar um número</td><td>Distância em centímetros, na direção em que o cursor está apontando. Tubos são divididos em barras de 6 m: a cada 6 m entra uma bolsa onde a ponta da barra anterior encaixa (14 m = 6 + 6 + 2 m, com 2 bolsas).</td></tr>
     <tr><td>Digitar <code>x,y,z</code></td><td>Ponto por coordenadas (ex.: <code>0,0,0</code>).</td></tr>
     <tr><td>Enter / botão direito</td><td>Aceita o padrão (no laço da rede, termina com <i>Fim</i>).</td></tr>
     <tr><td>Esc</td><td>Cancela o comando.</td></tr>
@@ -301,7 +304,7 @@ const rExt=dn=>Cat.de(dn)/2*Mm;
 const rInt=dn=>{const r=rExt(dn);return r-Math.max(4*Mm,r*0.1)};
 
 /* ---------- Extremidades ---------- */
-const END_NOME={PONTA:'Ponta',BOLSA:'Bolsa',FLANGE:'Flange',JM:'Junta mecânica',ELETRO:'Eletrofusão',TERMO:'Termofusão',SOLDA:'Soldada',FECHADA:'Fechada'};
+const END_NOME={PONTA:'Ponta',BOLSA:'Bolsa',FLANGE:'Flange',JM:'Junta mecânica',ELETRO:'Eletrofusão',TERMO:'Termofusão',SOLDA:'Soldada',FECHADA:'Fechada',SELA:'Sela sobre o tubo'};
 const END_LISTA=['BOLSA','ELETRO','FLANGE','JM','PONTA','SOLDA','TERMO'];
 const lenJm=dn=>20+22+0.8*Cat.bolsa(dn); // mm
 function lenFim(e,dn){ // mm
@@ -315,6 +318,7 @@ function lenFim(e,dn){ // mm
 const lenCorpoFim=(e,dn)=>e==='FLANGE'?Cat.flT(dn)*1.9:lenFim(e,dn);
 // ligacao entre a extremidade da origem (a) e a entrada do novo elemento (b); devolve o tipo da junta ou null
 function compat(a,b){
+  if(a==='SELA'||b==='SELA') return 'SELA'; // sela abraça o tubo, sem junta própria
   if(a==='FLANGE'&&b==='FLANGE') return 'FLANGE';
   if((a==='BOLSA'&&b==='PONTA')||(a==='PONTA'&&b==='BOLSA')) return 'ELASTICA';
   if((a==='JM'&&b==='PONTA')||(a==='PONTA'&&b==='JM')) return 'JM';
@@ -347,6 +351,7 @@ const LISTA=[
   {nome:'Redução / aumento',fam:'REDUCAO',preset:'REDUCAO',desc:'Muda o DN da linha. Marque "Inverter" para fazer aumento.'},
   {nome:'Registro borboleta',fam:'BORBOLETA',preset:'',desc:'Válvula de fechamento rápido (disco central e alavanca).'},
   {nome:'Registro gaveta',fam:'REGISTRO',preset:'',desc:'Registro de gaveta com castelo e volante.'},
+  {nome:'Tê de sela (furo em carga)',fam:'SELA',preset:'',desc:'Sela instalada sobre o tubo, sem cortar a linha, com saída para derivação (furo em carga). O tubo da linha passa por dentro dela.'},
   {nome:'Tê (derivação)',fam:'TE',preset:'',desc:'Derivação a 90° (até o DN da linha), com redução opcional.'},
   {nome:'Válvula de retenção',fam:'RETENCAO',preset:'',desc:'Válvula que impede o retorno da água.'},
   {nome:'Válvula redutora de pressão (VRP)',fam:'VRP',preset:'',desc:'Reduz e estabiliza a pressão a jusante.'},
@@ -563,6 +568,7 @@ function construir(cmd,src){
   if(fam==='TUBO'){
     const L=cmd.len, c=src.mat==='Aluminio'?COR.aluminio:COR.tubo, S=Sx(g,c);
     e.nome='Tubo'; e.len=L;
+    if(cmd.eIn==='BOLSA'){e.eIn='BOLSA'; e.pIn.end='BOLSA'; Fim(S,new Quadro(p0,d),0,+1,'BOLSA',dn)}
     oco(S,p0,p0.clone().addScaledVector(d,L),r,r,ri,ri);
     e.pOut={p:p0.clone().addScaledVector(d,L),d:d.clone(),dn,end:'PONTA'};
     return e;
@@ -593,7 +599,7 @@ function construir(cmd,src){
   const q=new Quadro(p0,d), W=(x,y,z)=>q.W(x,y,z);
   const dn2=cmd.dn2>0?cmd.dn2:dn;
   e.eIn=cmd.eIn||'FLANGE'; e.eOut=cmd.eOut||'FLANGE'; e.eBr=cmd.eBr||'FLANGE';
-  if(fam==='REDUCAO'||fam==='TE'||fam==='Y'||fam==='LUVA_LR') e.dn2=dn2;
+  if(fam==='REDUCAO'||fam==='TE'||fam==='Y'||fam==='LUVA_LR'||fam==='SELA') e.dn2=dn2;
   let c=COR.peca, L=0, temSaida=true;
   const preset=cmd.preset||'';
   e.nome=nomeDaPeca(fam,preset,e.eIn);
@@ -604,7 +610,7 @@ function construir(cmd,src){
     case 'LUVA':{
       const tp=(e.eIn==='ELETRO'||e.eIn==='TERMO')?e.eIn:'BOLSA'; e.eIn=e.eOut=tp;
       if(tp==='BOLSA'){
-        L=(2*Cat.bolsa(dn)+30)*Mm; corpoOco(S,q,L,'BOLSA','BOLSA',dn);
+        L=Math.max((2*Cat.bolsa(dn)+30),cmd.lenForcado||0)*Mm; corpoOco(S,q,L,'BOLSA','BOLSA',dn);
         Fim(S,q,0,+1,'BOLSA',dn); Fim(S,q,L,-1,'BOLSA',dn);
         oco(S,W(0,0,L/2-12*Mm),W(0,0,L/2+12*Mm),r*1.36,r*1.36,ri,ri);
       } else if(tp==='ELETRO'){
@@ -623,7 +629,7 @@ function construir(cmd,src){
     case 'LUVA_LR':{
       e.eIn=e.eOut='BOLSA';
       const r2=rExt(dn2), b1=Cat.bolsa(dn)*Mm, b2=Cat.bolsa(dn2)*Mm, rb1=r*1.28, rb2=r2*1.28;
-      const lc=Math.max(40*Mm,Math.abs(rb1-rb2)*1.2); L=b1+lc+b2;
+      const lc=Math.max(40*Mm,Math.abs(rb1-rb2)*1.2,(cmd.lenForcado||0)*Mm-b1-b2); L=b1+lc+b2;
       const ri2=rInt(dn2);
       oco(S,W(0,0,0),W(0,0,b1),rb1,rb1,r*0.97,r*0.97);
       oco(S,W(0,0,b1-Mm),W(0,0,b1+lc+Mm),rb1,rb2,ri,ri2);
@@ -635,7 +641,7 @@ function construir(cmd,src){
     case 'BORBOLETA':{
       setCor(COR.bor);
       const min=lenCorpoFim(e.eIn,dn)+lenCorpoFim(e.eOut,dn)+30;
-      L=Math.max(Cat.regL(dn)*0.85,min)*Mm;
+      L=Math.max(Cat.regL(dn)*0.85,min,cmd.lenForcado||0)*Mm;
       oco(S,W(0,0,0),W(0,0,L),r*1.12,r*1.12,ri,ri);
       Fim(S,q,0,+1,e.eIn,dn); Fim(S,q,L,-1,e.eOut,dn);
       const rBar=barrilete(S,q,L,e.eIn,e.eOut,dn,1.4);
@@ -718,13 +724,33 @@ function construir(cmd,src){
       const r2=rExt(dn2), ri2=rInt(dn2);
       const B=lenFim(e.eBr,dn2)*Mm+r+100*Mm;
       const minL=(lenFim(e.eIn,dn)+lenFim(e.eOut,dn)+Cat.de(dn2)+80)*Mm;
-      L=Math.max(2*B,minL);
+      L=Math.max(2*B,minL,(cmd.lenForcado||0)*Mm);
       oco(S,W(0,0,0),W(0,0,L),r,r,ri,ri);
       const b=alvo(d,cmd.dir||'Cima'), centro=W(0,0,L/2), topo=centro.clone().addScaledVector(b,B);
       const inicioBr=centro.clone().addScaledVector(b,ri*0.6);
       oco(S,inicioBr,topo,r2,r2,ri2,ri2);
       oco(S,centro,centro.clone().addScaledVector(b,r*0.9),r2*1.15,r2*1.15,0,0);
       Fim(S,q,0,+1,e.eIn,dn); Fim(S,q,L,-1,e.eOut,dn);
+      Fim(S,new Quadro(centro,b),B,-1,e.eBr,dn2);
+      e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
+      break}
+    case 'SELA':{
+      e.eIn=e.eOut='SELA'; setCor(COR.peca);
+      const r2=rExt(dn2), ri2=rInt(dn2);
+      L=Math.max(Cat.de(dn2)*1.5+80,Cat.de(dn)*0.6,(cmd.lenForcado||0))*Mm;
+      const b=alvo(d,cmd.dir||'Cima'), centro=W(0,0,L/2), rs=r*1.2;
+      const B=r+lenCorpoFim(e.eBr,dn2)*Mm+Math.max(40*Mm,r2*0.8);
+      oco(S,W(0,0,0),W(0,0,L),r,r,ri,ri);                               // tubo da linha, passa por dentro
+      oco(S,W(0,0,L*0.04),W(0,0,L*0.96),rs,rs,r*0.995,r*0.995);          // casco da sela
+      for(const z of [L*0.1,L*0.9]) oco(S,W(0,0,z-4*Mm),W(0,0,z+4*Mm),rs*1.06,rs*1.06,r*0.995,r*0.995); // cintas
+      const lado=new V3().crossVectors(d,b).normalize();
+      for(const z of [L*0.1,L*0.9]) for(const sg of [-1,1]){                // parafusos de aperto
+        const c0=W(0,0,z).addScaledVector(lado,sg*(rs+6*Mm)).addScaledVector(b,-r*0.2);
+        maci(S,c0.clone().addScaledVector(b,-14*Mm),c0.clone().addScaledVector(b,14*Mm),3.5*Mm);
+      }
+      const topo=centro.clone().addScaledVector(b,B);
+      oco(S,centro.clone().addScaledVector(b,r*0.8),topo,r2,r2,ri2,ri2);
+      oco(S,centro.clone().addScaledVector(b,r*0.8),centro.clone().addScaledVector(b,rs+10*Mm),r2*1.3,r2*1.3,ri2,ri2);
       Fim(S,new Quadro(centro,b),B,-1,e.eBr,dn2);
       e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
       break}
@@ -942,6 +968,7 @@ inp.addEventListener('keydown',e=>{
   } else if(e.key==='Escape'){if(pend)cancela();else limpaSel()}
   else if(e.key==='Delete'&&!pend&&!ocupado&&!inp.value){e.preventDefault();apagarSel()}
   else if(e.key==='z'&&e.ctrlKey&&pend&&(pend.o.kw||[]).includes('Desfazer')){e.preventDefault();resolveTexto('Desfazer')}
+  else if(!pend&&!ocupado&&e.ctrlKey&&!inp.value&&teclaHist(e)){e.preventDefault()}
 });
 addEventListener('keydown',e=>{
   if(e.target===inp||e.target.closest('dialog')||e.target.closest('#pImg')) return;
@@ -950,8 +977,15 @@ addEventListener('keydown',e=>{
   else if(e.key==='F8'){e.preventDefault();alterna('orto')}
   else if(e.key==='F3'){e.preventDefault();alterna('snap')}
   else if(e.ctrlKey&&e.key==='z'&&pend&&(pend.o.kw||[]).includes('Desfazer')){e.preventDefault();resolveTexto('Desfazer')}
+  else if(!pend&&!ocupado&&e.ctrlKey&&teclaHist(e)){e.preventDefault()}
   else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){inp.focus()}
 });
+function teclaHist(e){
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){cmdDesfazerGeral();return true}
+  if(k==='y'||(k==='z'&&e.shiftKey)){cmdRefazer();return true}
+  return false;
+}
 function cancela(){ if(pend){msg('*Cancelado*','eco');fecha({t:'cancel'})} }
 function alterna(k){estado[k]=!estado[k];$(k).classList.toggle('on',estado[k]);msg(k==='orto'?'Orto '+(estado.orto?'ligado':'desligado'):'Snap '+(estado.snap?'ligado':'desligado'),'eco')}
 $('orto').onclick=()=>alterna('orto'); $('snap').onclick=()=>alterna('snap');
@@ -1146,7 +1180,22 @@ let trAtual=null;
 const ANGS=[90,45,22.5,11.25];
 const angPadrao=g=>ANGS.reduce((a,b)=>Math.abs(b-g)<Math.abs(a-g)?b:a);
 function novoTrecho(p,dn,matl){return {mat:matl,atual:{p:p.clone(),d:null,dn,end:'PONTA'},fonte:{start:{p:[p.x,p.y,p.z],d:[1,0,0],dn,mat:matl}},hist:[],n:0}}
+// Tubos são vendidos em barras de 6 m: acima disso, divide em barras e cada barra seguinte
+// começa numa bolsa, onde a ponta da barra anterior encaixa (ex.: 14 m = 6 + 6 + 2 m, 2 bolsas).
+const BARRA_CM=600;
 function addEl(cmd){
+  if(cmd.tipo!=='TUBO'||!(cmd.len>BARRA_CM+1e-6)) return addEl1(cmd);
+  const t=trAtual, n=Math.ceil(cmd.len/BARRA_CM-1e-9), nh=t.hist.length;
+  let e=null;
+  for(let i=0;i<n;i++){
+    const len=i<n-1?BARRA_CM:cmd.len-BARRA_CM*(n-1);
+    const c={tipo:'TUBO',len}; if(cmd.eIn&&i===0) c.eIn=cmd.eIn; if(i>0) c.eIn='BOLSA';
+    e=addEl1(c); if(!e) break;
+  }
+  if(t.hist.length>nh+1){const h=t.hist[nh]; h.mais=t.hist.length-nh-1; t.hist.length=nh+1}
+  return e;
+}
+function addEl1(cmd){
   const t=trAtual;
   if(t.atual.d&&t.fonte.start) t.fonte.start.d=[t.atual.d.x,t.atual.d.y,t.atual.d.z];
   cmd.fonte=JSON.parse(JSON.stringify(t.fonte));
@@ -1164,6 +1213,7 @@ function addEl(cmd){
 function desfazTrecho(){
   const t=trAtual; const h=t.hist.pop();
   if(!h){msg('Nada para desfazer.','warn');return}
+  for(let i=0;i<(h.mais||0);i++) desfazer();
   if(h.extra) desfazer();
   desfazer(); t.atual=h.antes.atual; t.fonte=h.antes.fonte; t.n--; t.fechada=false;
 }
@@ -1312,13 +1362,20 @@ function cmdImprimirPB(){
   imprimir(true);
 }
 function cmdQuant(){if(!rede.length){msg('A rede está vazia.','warn');return}mostraQuant()}
-function cmdDesfazerGeral(){if(!rede.length){msg('Nada para desfazer.','warn');return}desfazer();enquadrarSuave()}
+function cmdDesfazerGeral(){
+  if(!pilhaU.length){msg('Nada para desfazer.','warn');return}
+  pilhaR.push(ultimoSnap); restauraSnap(pilhaU.pop()); msg('Desfeito.','ok');
+}
+function cmdRefazer(){
+  if(!pilhaR.length){msg('Nada para refazer.','warn');return}
+  pilhaU.push(ultimoSnap); restauraSnap(pilhaR.pop()); msg('Refeito.','ok');
+}
 function cmdLimpar(){if(!rede.length||confirm('Apagar toda a rede?')){limpar();msg('Rede apagada.','ok')}}
 
 const COMANDOS={
   REDE:cmdRede, CONTINUAR:cmdContinuar, QUANT:cmdQuant, IMPRIMIR:cmdImprimir, IMPRIMIRPB:cmdImprimirPB,
   VISTA:()=>vista('iso'), PLANTA:()=>vista('planta'), FRENTE:()=>vista('frente'), ZOOM:()=>vista('fit'),
-  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
+  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, REFAZER:cmdRefazer, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
 };
 async function executar(nome){
   if(ocupado){msg('Termine ou cancele (Esc) o comando atual.','warn');return}
@@ -1331,7 +1388,7 @@ function executarTexto(txt){
   let t=norm(txt.trim()).replace(/^agua_/,''); if(!t&&ultimoCmd){executar(ultimoCmd);return}
   if(!t) return;
   const nomes=Object.keys(COMANDOS), n=nomes.find(x=>norm(x)===t)||(nomes.filter(x=>norm(x).startsWith(t)).length===1?nomes.find(x=>norm(x).startsWith(t)):null);
-  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, QUANT, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, SALVAR, ABRIR, IMAGEM, EXPORTAR, IMPORTAR)','warn');
+  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, QUANT, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, REFAZER, SALVAR, ABRIR, IMAGEM, EXPORTAR, IMPORTAR)','warn');
 }
 // Com um comando em andamento (ex.: dentro da REDE), estes botoes continuam funcionando sem atrapalhar.
 const SEGUROS=['IMAGEM','QUANT','IMPRIMIR','IMPRIMIRPB','SALVAR','EXPORTAR','VISTA','PLANTA','FRENTE','ZOOM'];
@@ -1437,7 +1494,7 @@ function atualizarDn2(){
   cbDn2.innerHTML='';
   for(const d of DNs){
     let ok=true;
-    if(fam==='TE') ok=d<=dnLinha;
+    if(fam==='TE'||fam==='SELA') ok=d<=dnLinha;
     else if(fam==='REDUCAO') ok=preset==='AUMENTO'?d>dnLinha:d<dnLinha;
     if(ok) cbDn2.add(new Option(String(d),String(d)));
   }
@@ -1477,22 +1534,29 @@ function aplicarPadroes(){
 }
 function setLabel(id,txt,on){const el=$(id);el.textContent=txt;el.classList.toggle('off',!on)}
 function enable(c,on){c.disabled=!on;const l=document.querySelector('label[for="'+c.id+'"]');if(l)l.classList.toggle('off',!on)}
+let modoAuto=false;
 function atualizarCampos(){
   const fam=famAtual(), preset=presetAtual();
-  const y=fam==='Y', te=fam==='TE', red=fam==='REDUCAO', reta=fam==='RETA'||fam==='JD', luva=fam==='LUVA', jd=fam==='JD';
+  const sela=fam==='SELA', y=fam==='Y', te=fam==='TE', red=fam==='REDUCAO', reta=fam==='RETA'||fam==='JD', luva=fam==='LUVA', jd=fam==='JD';
   const jm=fam==='JM', cap=fam==='CAP', lr=fam==='LUVA_LR', curva=fam==='CURVA'||fam==='JOELHO', vent=fam==='VENTOSA', fl=fam==='FLANGE';
   const solda=fam==='CURVA'&&itemAtual().preset==='SOLDA';
   atualizarDn2();
-  enable(cbDn,!(te||y||red)); if(cbDn.disabled) cbDn.value=String(dnLinha);
-  enable(cbDn2,te||y||red||lr);
-  $('lDn2').textContent=(te||y)?'DN da derivação':(preset==='AUMENTO'?'DN maior (saída)':(preset==='REDUCAO'?'DN menor (saída)':'DN de saída'));
-  enable(cbBr,te||y);
+  enable(cbDn,!(te||y||red||sela)); if(cbDn.disabled) cbDn.value=String(dnLinha);
+  enable(cbDn2,te||y||red||lr||sela);
+  $('lDn2').textContent=(te||y||sela)?'DN da derivação':(preset==='AUMENTO'?'DN maior (saída)':(preset==='REDUCAO'?'DN menor (saída)':'DN de saída'));
+  enable(cbBr,te||y||sela);
   enable(cbDn3,te); enable(cbBrOut,te);
-  enable(cbDer,te||y||curva);
-  $('lDir').textContent=(te||y)?'Direção da derivação':'Direção da curva';
-  enable(cbAng,curva); enable(chkInv,red); enable(nudL,reta);
-  enable(cbIn,!(luva||jm||lr||fl||solda||jd));
-  enable(cbOut,!(luva||jm||lr||cap||vent||fl||solda||jd));
+  enable(cbDer,te||y||curva||sela);
+  $('lDir').textContent=(te||y||sela)?'Direção da derivação':'Direção da curva';
+  enable(cbAng,curva); enable(chkInv,red);
+  const luvaB=luva&&preset==='';
+  const comAuto=jm||red||lr||te||sela||luvaB||fam==='BORBOLETA';   // comprimento opcional: vazio = automático (mínimo)
+  enable(nudL,reta||comAuto);
+  nudL.min=reta?100:0; nudL.placeholder=comAuto?'automático':'';
+  if(comAuto&&!modoAuto) nudL.value=''; else if(reta&&modoAuto&&!(+nudL.value>0)) nudL.value=300;
+  modoAuto=comAuto;
+  enable(cbIn,!(luva||jm||lr||fl||solda||jd||sela));
+  enable(cbOut,!(luva||jm||lr||cap||vent||fl||solda||jd||sela));
   if(lr||(luva&&preset==='')){cbIn.value='BOLSA';cbOut.value='BOLSA'}
   if(jd){cbIn.value='FLANGE';cbOut.value='FLANGE'}
   if(jm){cbIn.value='JM';cbOut.value='JM'}
@@ -1506,7 +1570,7 @@ function restaurar(){
   const s=memoria[cbFam.value]; if(!s) return;
   if(!chkInv.disabled&&chkInv.checked!==s.inv){chkInv.checked=s.inv;atualizarCampos()}
   selV(cbDn,s.dn);selV(cbDn2,s.dn2);selV(cbIn,s.in);selV(cbOut,s.out);selV(cbBr,s.br);selV(cbDn3,s.dn3);selV(cbBrOut,s.brOut);selV(cbDer,s.der);selV(cbAng,s.ang);
-  if(!nudL.disabled&&s.len>0) nudL.value=s.len;
+  if(!nudL.disabled&&s.len>0) nudL.value=s.len; else if(!nudL.disabled&&modoAuto) nudL.value='';
 }
 function memorizar(){
   ultimaFamilia=+cbFam.value;
@@ -1519,7 +1583,7 @@ function paramAtual(){
   if(!cbDn2.disabled) cmd.dn2=+cbDn2.value;
   if(!cbDer.disabled) cmd.dir=cbDer.value;
   if(!cbAng.disabled) cmd.ang=+cbAng.value;
-  if(!nudL.disabled) cmd.len=+nudL.value;
+  if(!nudL.disabled){ if(fam==='RETA'||fam==='JD') cmd.len=+nudL.value; else if(+nudL.value>0) cmd.lenForcado=+nudL.value }
   if(fam==='TE'){cmd.dn3=+cbDn3.value;cmd.brOut=cbBrOut.value}
   return cmd;
 }
@@ -1768,7 +1832,9 @@ const hora=()=>new Date().toLocaleString('pt-BR');
 function carregarProjeto(texto){
   const j=JSON.parse(texto); if(j.app!=='RedesAgua-Web') throw new Error('arquivo inválido');
   if(j.versao<3) throw new Error('arquivo de uma versão antiga (em metros); refaça a rede em cm');
-  limpar(); for(const c of j.cmds) if(!adicionar(c)) throw new Error('falha ao reconstruir a rede');
+  lote++;
+  try{limpar(); for(const c of j.cmds) if(!adicionar(c)) throw new Error('falha ao reconstruir a rede')}
+  finally{lote--; registraHist()}
   if(Array.isArray(j.imagens)) carregaImgsDados(j.imagens);
   enquadrar(VISTAS.iso);
   return j;
@@ -1801,8 +1867,25 @@ function exportarArquivo(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([projetoJson()],{type:'application/json'}));a.download='rede-agua.json';a.click();
   msg('Arquivo rede-agua.json gerado.','ok');
 }
+/* ---------- Histórico (desfazer / refazer) ---------- */
+let lote=0; const pilhaU=[], pilhaR=[];
+const snapRede=()=>JSON.stringify(rede.map(e=>e.cmd));
+let ultimoSnap='[]';
+function botoesHist(){const u=$('btUndo'),r=$('btRedo');if(u)u.disabled=!pilhaU.length;if(r)r.disabled=!pilhaR.length}
+function registraHist(){
+  if(lote) return;
+  const s=snapRede(); if(s===ultimoSnap) return;
+  pilhaU.push(ultimoSnap); if(pilhaU.length>100) pilhaU.shift();
+  pilhaR.length=0; ultimoSnap=s; botoesHist();
+}
+function restauraSnap(snap){
+  lote++;
+  try{ sel.clear(); limpar(); for(const c of JSON.parse(snap)) adicionar(c) }
+  finally{ lote-- }
+  ultimoSnap=snap; botoesHist(); aoMudar();
+}
 let tAuto=null;
-function aoMudar(){clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson(false))}catch(err){}},400)}
+function aoMudar(){registraHist();clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson(false))}catch(err){}},400)}
 $('file').onchange=async ev=>{
   const f=ev.target.files[0]; if(!f) return;
   try{carregarProjeto(await f.text());msg(`Projeto aberto: ${f.name} (${rede.length} elemento(s)).`,'ok')}catch(err){msg('Não foi possível importar: '+err.message,'warn')}
@@ -1888,6 +1971,7 @@ function quantitativo(){
       lin.push(['Juntas mecânicas',`Contraflange DN${x.dn}`,'un',x.q]);
       lin.push(['Juntas mecânicas',`Parafuso T M${m} x ${L} (DN${x.dn})`,'un',n*x.q]);
       lin.push(['Juntas mecânicas',`Porca M${m} (DN${x.dn})`,'un',n*x.q]);
+    } else if(x.kind==='SELA'){ /* sela: sem junta própria */
     } else if(x.kind==='ELASTICA') lin.push(['Juntas elásticas',`Anel de borracha DN${x.dn}`,'un',x.q]);
     else lin.push(['Juntas de PEAD / soldadas',`Junta de ${x.kind==='ELETRO'?'eletrofusão':x.kind==='TERMO'?'termofusão':'solda'} DN${x.dn}`,'un',x.q]);
   }
@@ -1921,6 +2005,7 @@ try{
   if(t){const j=JSON.parse(t);if(j.versao>=3&&j.cmds&&j.cmds.length){carregarProjeto(t);msg(`Rede restaurada do último uso (${rede.length} elemento(s)). Use LIMPAR para começar do zero.`,'ok')}}
 }catch(err){console.error(err)}
 try{const t=localStorage.getItem(CHAVE_IMG);if(t)carregaImgsDados(JSON.parse(t))}catch(err){console.error(err)}
+pilhaU.length=0; pilhaR.length=0; ultimoSnap=snapRede(); botoesHist();
 promptEl.textContent='Comando:'; inp.focus();
 window.__rede={rede,adicionar,quantitativo,executar,executarTexto,construir,LISTA};
 

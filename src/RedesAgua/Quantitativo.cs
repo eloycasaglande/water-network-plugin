@@ -161,6 +161,7 @@ namespace RedesAgua
                 case Extremidade.Eletrofusao: return "Eletrofusão";
                 case Extremidade.Termofusao: return "Termofusão";
                 case Extremidade.Solda: return "Solda";
+                case Extremidade.Sela: return "Sela";
                 default: return "Ponta";
             }
         }
@@ -214,6 +215,8 @@ namespace RedesAgua
                 case "Y":
                     return "Junção Y 45° DN" + r.DN + "xDN" + r.DN2 + " " + Sigla(r.EIn) + "/" + Sigla(r.EOut)
                            + "/" + Sigla(r.EBr) + " " + r.Mat;
+                case "SELA":
+                    return "Tê de sela (furo em carga) DN" + r.DN + "xDN" + r.DN2 + " " + Sigla(r.EBr) + " " + r.Mat;
                 case "TE":
                     return "Tê DN" + r.DN + "xDN" + r.DN2 + " " + Sigla(r.EIn) + "/" + Sigla(r.EOut)
                            + "/" + Sigla(r.EBr) + " " + r.Mat;
@@ -309,7 +312,11 @@ namespace RedesAgua
                     else saidaUsada.Add(a);
 
                     {
-                        if (eA == Extremidade.Flange && b.EIn == Extremidade.Flange)
+                        if (eA == Extremidade.Sela || b.EIn == Extremidade.Sela)
+                        {
+                            // a sela abraca o tubo: sem junta propria
+                        }
+                        else if (eA == Extremidade.Flange && b.EIn == Extremidade.Flange)
                         {
                             int n = Catalogo.ParafusosQtd(dn), m = Catalogo.ParafusosBitola(dn);
                             int c = Catalogo.ParafusoComprimentoMm(dn);
@@ -356,7 +363,7 @@ namespace RedesAgua
                 bool legado = r.Run == "legado";
                 if (r.EIn == Extremidade.Flange && (legado || !entradaUsada.Contains(r))) livre(r.DN);
                 if (r.EOut == Extremidade.Flange && (legado || !saidaUsada.Contains(r))) livre(r.DnSaida);
-                if ((r.Fam == "TE" || r.Fam == "Y") && r.EBr == Extremidade.Flange && !derivUsada.Contains(r)) livre(r.DN2);
+                if ((r.Fam == "TE" || r.Fam == "Y" || r.Fam == "SELA") && r.EBr == Extremidade.Flange && !derivUsada.Contains(r)) livre(r.DN2);
             }
 
             foreach (var kv in livres.OrderBy(k => k.Key))

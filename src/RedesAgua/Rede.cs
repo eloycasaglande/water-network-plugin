@@ -41,6 +41,7 @@ namespace RedesAgua
         // Ponta entra em bolsa; flange so combina com flange.
         public static bool Compativel(Extremidade saida, Extremidade entrada)
         {
+            if (saida == Extremidade.Sela || entrada == Extremidade.Sela) return true;   // a sela abraca o tubo
             if (saida == Extremidade.Flange && entrada == Extremidade.Flange) return true;
             if (saida == Extremidade.Bolsa && entrada == Extremidade.Ponta) return true;
             if (saida == Extremidade.Ponta && entrada == Extremidade.Bolsa) return true;

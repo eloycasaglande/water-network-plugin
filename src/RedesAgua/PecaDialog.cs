@@ -32,6 +32,7 @@ namespace RedesAgua
             "Redução / aumento",
             "Registro borboleta",
             "Registro gaveta",
+            "Tê de sela (furo em carga)",
             "Tê (derivação)",
             "Válvula de retenção",
             "Válvula redutora de pressão (VRP)",
@@ -41,12 +42,12 @@ namespace RedesAgua
         static readonly string[] ChavesFamilia =
         {
             "RETA", "CAP", "RETA", "CURVA", "CURVA", "FLANGE", "JOELHO", "Y", "JD", "JM", "LUVA", "LUVA", "LUVA", "LUVA_LR", "RETA",
-            "RETA", "REDUCAO", "BORBOLETA", "REGISTRO", "TE", "RETENCAO", "VRP", "VENTOSA"
+            "RETA", "REDUCAO", "BORBOLETA", "REGISTRO", "SELA", "TE", "RETENCAO", "VRP", "VENTOSA"
         };
         static readonly string[] PresetsFamilia =
         {
             "BOLSAFLANGE", "", "CARRETEL", "", "SOLDA", "", "", "", "", "", "", "ELETRO", "TERMO", "", "RETA",
-            "PONTAFLANGE", "REDUCAO", "", "", "", "", "", ""
+            "PONTAFLANGE", "REDUCAO", "", "", "", "", "", "", ""
         };
         // Texto de ajuda de cada item acima (mostrado sob o desenho).
         static readonly string[] DescFamilia =
@@ -70,6 +71,7 @@ namespace RedesAgua
             "Muda o DN da linha. Marque \"Inverter\" para fazer aumento.",
             "Válvula de fechamento rápido (disco central e alavanca).",
             "Registro de gaveta com castelo e volante.",
+            "Sela instalada sobre o tubo, sem cortar a linha, com saída para derivação (furo em carga). O tubo da linha passa por dentro dela.",
             "Derivação a 90° (até o DN da linha), com redução opcional.",
             "Válvula que impede o retorno da água.",
             "Reduz e estabiliza a pressão a jusante.",
@@ -161,7 +163,7 @@ namespace RedesAgua
             nudL = new NumericUpDown
             {
                 Left = 10 + wl + 4, Top = 22 + 56, Width = gG.Width - (10 + wl + 4) - 10,
-                Minimum = 100, Maximum = 6000, Increment = 50, Value = 300
+                Minimum = 0, Maximum = 6000, Increment = 50, Value = 300
             };
             gG.Controls.Add(lblL);
             gG.Controls.Add(nudL);
@@ -271,7 +273,7 @@ namespace RedesAgua
             foreach (int d in Catalogo.DNs)
             {
                 bool ok = true;
-                if (fam == "TE") ok = d <= dnAtual;   // Y: derivacao com DN independente (qualquer DN)
+                if (fam == "TE" || fam == "SELA") ok = d <= dnAtual;   // Y: derivacao com DN independente (qualquer DN)
                 else if (fam == "REDUCAO") ok = preset == "AUMENTO" ? d > dnAtual : d < dnAtual;
                 if (ok) cbDn2.Items.Add(d.ToString());
             }
@@ -354,10 +356,11 @@ namespace RedesAgua
             }
         }
 
+        bool modoAuto;
         void Atualizar()
         {
             string fam = FamiliaAtual;
-            bool y = fam == "Y", te = fam == "TE", red = fam == "REDUCAO", reta = fam == "RETA" || fam == "JD", luva = fam == "LUVA";
+            bool sela = fam == "SELA", y = fam == "Y", te = fam == "TE", red = fam == "REDUCAO", reta = fam == "RETA" || fam == "JD", luva = fam == "LUVA";
             bool jd = fam == "JD";
             bool jm = fam == "JM", cap = fam == "CAP", lr = fam == "LUVA_LR";
             bool curva = fam == "CURVA" || fam == "JOELHO";
@@ -366,34 +369,40 @@ namespace RedesAgua
             AtualizarDn2();
 
             // Te e reducao partem do DN da linha; as demais pecas tem DN proprio selecionavel.
-            cbDn.Enabled = !(te || y || red);
+            cbDn.Enabled = !(te || y || red || sela);
             lblDn.Enabled = cbDn.Enabled;
             if (!cbDn.Enabled) cbDn.SelectedItem = dnAtual.ToString();
 
-            cbDn2.Enabled = te || y || red || lr;
+            cbDn2.Enabled = te || y || red || lr || sela;
             lblDn2.Enabled = cbDn2.Enabled;
-            lblDn2.Text = (te || y) ? "DN da derivação"
+            lblDn2.Text = (te || y || sela) ? "DN da derivação"
                 : (PresetAtual == "AUMENTO" ? "DN maior (saída)" : (PresetAtual == "REDUCAO" ? "DN menor (saída)" : "DN de saída"));
 
-            cbBr.Enabled = te || y;
-            lblBr.Enabled = te || y;
+            cbBr.Enabled = te || y || sela;
+            lblBr.Enabled = te || y || sela;
             // a reducao da derivacao e uma peca a parte: ao editar um te ela nao e refeita
             cbDn3.Enabled = te && !EmEdicao;
             lblDn3.Enabled = te && !EmEdicao;
             cbBrOut.Enabled = te && !EmEdicao;
             lblBrOut.Enabled = te && !EmEdicao;
 
-            cbDer.Enabled = te || y || curva;
-            lblDer.Enabled = te || y || curva;
-            lblDer.Text = (te || y) ? "Direção da derivação" : "Direção da curva";
+            cbDer.Enabled = te || y || curva || sela;
+            lblDer.Enabled = te || y || curva || sela;
+            lblDer.Text = (te || y || sela) ? "Direção da derivação" : "Direção da curva";
             cbAng.Enabled = curva;
             lblAng.Enabled = curva;
             chkInv.Enabled = red;
-            nudL.Enabled = reta;
-            lblL.Enabled = reta;
+            // comprimento opcional (0 = automatico) nas pecas abaixo; obrigatorio na reta e na junta de desmontagem
+            bool comAuto = jm || red || lr || te || sela || (luva && PresetAtual == "") || fam == "BORBOLETA";
+            nudL.Enabled = reta || comAuto;
+            lblL.Enabled = reta || comAuto;
+            lblL.Text = comAuto ? "Compr. (mm, 0 = auto)" : "Comprimento (mm)";
+            if (comAuto && !modoAuto) nudL.Value = 0;
+            else if (reta && modoAuto && nudL.Value < 100) nudL.Value = 300;
+            modoAuto = comAuto;
 
-            cbIn.Enabled = !(luva || jm || lr || fl || solda || jd);
-            cbOut.Enabled = !(luva || jm || lr || cap || vent || fl || solda || jd);
+            cbIn.Enabled = !(luva || jm || lr || fl || solda || jd || sela);
+            cbOut.Enabled = !(luva || jm || lr || cap || vent || fl || solda || jd || sela);
             if (lr || (luva && PresetAtual == ""))
             {
                 cbIn.SelectedItem = "Bolsa";
@@ -416,7 +425,7 @@ namespace RedesAgua
                 cbIn.SelectedItem = "Bolsa";
                 cbOut.SelectedItem = "Flange";
             }
-            if (te && cbDn2.SelectedItem != null && int.Parse((string)cbDn2.SelectedItem) > dnAtual)
+            if ((te || sela) && cbDn2.SelectedItem != null && int.Parse((string)cbDn2.SelectedItem) > dnAtual)
                 cbDn2.SelectedItem = dnAtual.ToString();
 
             lblDesc.Text = DescFamilia[Math.Max(0, cbFam.SelectedIndex)];
@@ -572,16 +581,17 @@ namespace RedesAgua
                 Angulo = double.Parse((string)cbAng.SelectedItem, System.Globalization.CultureInfo.InvariantCulture),
                 PN = 10
             };
-            if (r.Familia == "TE")
+            if (r.Familia == "TE" || r.Familia == "SELA")
             {
                 if (r.DN2 > dnAtual) r.DN2 = dnAtual;
                 string red = (string)cbDn3.SelectedItem;
-                if (red != null && red != "Nenhuma" && !EmEdicao)
+                if (r.Familia == "TE" && red != null && red != "Nenhuma" && !EmEdicao)
                 {
                     r.DN3 = int.Parse(red);
                     r.EBrOut = Ext(cbBrOut.SelectedItem);
                 }
             }
+            if (nudL.Enabled && r.Familia != "RETA" && r.Familia != "JD") r.ComprimentoForcadoMm = (double)nudL.Value;
             if (MaterialRede == "PEAD" && r.Familia == "LUVA" && PresetAtual == "")
                 r.EIn = r.EOut = Extremidade.Eletrofusao;
             if (!EmEdicao) Memorizar();

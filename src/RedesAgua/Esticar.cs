@@ -118,12 +118,12 @@ namespace RedesAgua
             double len = c.ContainsKey("len") ? double.Parse(c["len"], inv) : 0;
             var de = new Porta { P = ip, D = dir, DN = dn, E = ein, TemDirecao = true };
 
-            if (fam == "TUBO") return Pecas.CriarTubo(de, len, mat).Solido;
+            if (fam == "TUBO") return Pecas.CriarTubo(de, len, mat, ein == Extremidade.Bolsa).Solido;
 
             var esc = new PecaEscolha
             {
                 Familia = fam, DN = dn, DN2 = dn2 > 0 ? dn2 : dn, EIn = ein, EOut = eout, EBr = ebr,
-                ComprimentoMm = len * 1000.0, ComprimentoForcadoMm = (fam == "REDUCAO" || fam == "JM") ? len * 1000.0 : 0
+                ComprimentoMm = len * 1000.0, ComprimentoForcadoMm = (fam == "REDUCAO" || fam == "JM" || fam == "LUVA" || fam == "LUVA_LR" || fam == "BORBOLETA" || fam == "TE" || fam == "SELA") ? len * 1000.0 : 0
             };
             if (fam == "CURVA" || fam == "JOELHO")
             {
@@ -270,7 +270,7 @@ namespace RedesAgua
             {
                 var de = new Porta { P = ip, D = dir, DN = dn, E = ein, TemDirecao = true };
                 if (fam == "TUBO")
-                    novo = Pecas.CriarTubo(de, novoLen, rmat);
+                    novo = Pecas.CriarTubo(de, novoLen, rmat, ein == Extremidade.Bolsa);
                 else
                 {
                     var esc = new PecaEscolha { Familia = fam, DN = dn, DN2 = dn2 > 0 ? dn2 : dn, EIn = ein, EOut = eout, PN = pn };

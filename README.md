@@ -91,7 +91,7 @@ Para não repetir o `NETLOAD` a cada sessão, pode-se colocar a linha abaixo num
 carregado na inicialização do ZWCAD (por exemplo `acaddoc.lsp` na pasta de suporte):
 
 ```lisp
-(command "_.NETLOAD" "C:/caminho/para/plugin encanamentos/dist/v36/RedesAgua.dll")
+(command "_.NETLOAD" "C:/caminho/para/plugin encanamentos/dist/v37/RedesAgua.dll")
 ```
 
 ## Versão web (Chrome)

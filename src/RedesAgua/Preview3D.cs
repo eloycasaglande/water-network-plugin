@@ -446,6 +446,22 @@ namespace RedesAgua
                     }
                     break;
                 }
+                case "SELA":
+                {
+                    // te de sela: sela sobre o tubo (que passa por dentro), com saida para o furo em carga
+                    double Ls = Math.Max(3 * r2 + 80, r * 1.2), rs = r * 1.2;
+                    Tubo(m, O, new V(Ls, 0, 0), r, Malha.CAzul);
+                    m.Cil(new V(Ls * 0.04, 0, 0), new V(Ls * 0.96, 0, 0), rs, Malha.CAzul);
+                    m.Cil(new V(Ls * 0.1 - 4, 0, 0), new V(Ls * 0.1 + 4, 0, 0), rs * 1.06, Malha.CAzul);
+                    m.Cil(new V(Ls * 0.9 - 4, 0, 0), new V(Ls * 0.9 + 4, 0, 0), rs * 1.06, Malha.CAzul);
+                    V Ds = DirDe(p.Direcao);
+                    V Cs = new V(Ls / 2, 0, 0);
+                    V Ps = Cs + Ds * (r + CorpoLen(p.EBr, dn2) + Math.Max(40, r2 * 0.8));
+                    m.Cil(Cs + Ds * (r * 0.8), Ps, r2, Malha.CAzul);
+                    m.Cil(Cs + Ds * (r * 0.8), Cs + Ds * (rs + 10), r2 * 1.3, Malha.CAzul);
+                    Fim(m, p.EBr, Ps, -Ds, dn2);
+                    break;
+                }
                 case "CURVA":
                 case "JOELHO":
                 {

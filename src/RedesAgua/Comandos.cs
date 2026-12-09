@@ -278,14 +278,14 @@ namespace RedesAgua
             if (!de.TemDirecao)
             {
                 de = Clonar(de, v.GetNormal());
-                AdicionarElemento(doc, ed, t, Pecas.CriarTubo(de, comp, t.Material));
+                AdicionarTubo(doc, ed, t, de, comp);
                 return;
             }
 
             double ang = de.D.GetAngleTo(v.GetNormal()) * 180.0 / Math.PI;
             if (ang < 1.0)
             {
-                AdicionarElemento(doc, ed, t, Pecas.CriarTubo(de, comp, t.Material));
+                AdicionarTubo(doc, ed, t, de, comp);
                 return;
             }
             if (ang > 120.0) { ed.WriteMessage("\nDeflexao acima de 90 graus nao e permitida."); return; }
@@ -307,7 +307,7 @@ namespace RedesAgua
             { BasePoint = t.Atual.P, UseBasePoint = true, AllowNegative = false, AllowZero = false };
             PromptDoubleResult rd = ed.GetDistance(od);
             if (rd.Status != PromptStatus.OK) return;
-            AdicionarElemento(doc, ed, t, Pecas.CriarTubo(t.Atual, rd.Value, t.Material));
+            AdicionarTubo(doc, ed, t, t.Atual, rd.Value);
         }
 
         static void ComandoCurva(Document doc, Editor ed, Trecho t)
@@ -360,7 +360,23 @@ namespace RedesAgua
             try { curva = Pecas.CriarCurva(t.Atual, ang, alvo, t.Material, ce, ce, pead); }
             catch (System.Exception ex) { ed.WriteMessage("\nErro ao criar a curva: " + ex.Message); return; }
             if (!AdicionarElemento(doc, ed, t, curva)) return;
-            AdicionarElemento(doc, ed, t, Pecas.CriarTubo(t.Atual, comp, t.Material));
+            AdicionarTubo(doc, ed, t, t.Atual, comp);
+        }
+
+        // Tubos sao vendidos em barras de 6 m: acima disso divide em barras e cada barra seguinte comeca
+        // numa bolsa, onde a ponta da barra anterior encaixa (ex.: 14 m = 6 + 6 + 2 m, 2 bolsas).
+        const double BarraM = 6.0;
+        static void AdicionarTubo(Document doc, Editor ed, Trecho t, Porta de, double comp)
+        {
+            int n = (int)Math.Ceiling(comp / BarraM - 1e-9);
+            if (n < 1) n = 1;
+            for (int i = 0; i < n; i++)
+            {
+                double len = i < n - 1 ? BarraM : comp - BarraM * (n - 1);
+                Elemento tubo = Pecas.CriarTubo(i == 0 ? de : t.Atual, len, t.Material, i > 0);
+                tubo.Continuacao = i > 0;
+                if (!AdicionarElemento(doc, ed, t, tubo)) return;
+            }
         }
 
         static void ComandoPeca(Document doc, Editor ed, Trecho t)
@@ -441,11 +457,16 @@ namespace RedesAgua
             using (doc.LockDocument())
             using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
             {
-                foreach (ObjectId id in e.Ids)
+                while (e != null)
                 {
-                    if (id.IsErased) continue;
-                    var ent = (Entity)tr.GetObject(id, OpenMode.ForWrite);
-                    ent.Erase();
+                    foreach (ObjectId id in e.Ids)
+                    {
+                        if (id.IsErased) continue;
+                        var ent = (Entity)tr.GetObject(id, OpenMode.ForWrite);
+                        ent.Erase();
+                    }
+                    if (!e.Continuacao) break;   // barras de 6 m da mesma digitacao saem juntas
+                    e = t.RemoverUltimo();
                 }
                 tr.Commit();
             }

@@ -6,7 +6,7 @@ namespace RedesAgua
 {
     // JuntaMecanica = bolsa com flange + contraflange (anel de aperto) + anel de borracha + parafusos T.
     // Fechada = extremidade terminada (cap / flange cego): nada se liga depois dela.
-    public enum Extremidade { Ponta, Bolsa, Flange, JuntaMecanica, Fechada, Eletrofusao, Termofusao, Solda }
+    public enum Extremidade { Ponta, Bolsa, Flange, JuntaMecanica, Fechada, Eletrofusao, Termofusao, Solda, Sela }
 
     // Ponto de conexao: posicao, sentido do fluxo (saindo da peca), DN e tipo de extremidade.
     public class Porta
@@ -46,6 +46,7 @@ namespace RedesAgua
         public Extremidade EIn, EOut, EBr;
         public double Comprimento;   // m, ao longo do eixo
         public double Angulo;        // graus (curvas)
+        public bool Continuacao;     // barra de tubo que segue outra na mesma digitacao (desfazer remove o grupo)
         public Porta Entrada, Saida, Derivacao;
         public short Cor;
         public Solid3d Solido;
@@ -272,17 +273,18 @@ namespace RedesAgua
         }
 
         // ---------- TUBO ----------
-        public static Elemento CriarTubo(Porta de, double comprimento, string material)
+        public static Elemento CriarTubo(Porta de, double comprimento, string material, bool bolsaNaEntrada = false)
         {
             var e = new Elemento
             {
                 Tipo = "TUBO", Familia = "TUBO", Material = material, RunMat = material, DN = de.DN,
-                EIn = Extremidade.Ponta, EOut = Extremidade.Ponta, Comprimento = comprimento, Cor = (short)(material == "Aluminio" ? 9 : 5)
+                EIn = bolsaNaEntrada ? Extremidade.Bolsa : Extremidade.Ponta, EOut = Extremidade.Ponta, Comprimento = comprimento, Cor = (short)(material == "Aluminio" ? 9 : 5)
             };
             Point3d fim = de.P + de.D * comprimento;
             e.Solido = Geometria.Cilindro(de.P, fim, Catalogo.RaioExterno(de.DN));
+            if (bolsaNaEntrada) Fim(e.Solido, new Quadro(de.P, de.D), 0, +1, Extremidade.Bolsa, de.DN);
             FurarSolido(e.Solido, Geometria.Cilindro(de.P - de.D * (1 * Mm), fim + de.D * (1 * Mm), RaioInterno(de.DN)));
-            e.Entrada = Copiar(de, Extremidade.Ponta);
+            e.Entrada = Copiar(de, e.EIn);
             e.Saida = new Porta { P = fim, D = de.D, DN = de.DN, E = Extremidade.Ponta, TemDirecao = true };
             return e;
         }
@@ -359,7 +361,7 @@ namespace RedesAgua
             {
                 Tipo = "PECA", Familia = pe.Familia, Material = MaterialPeca(materialRede), RunMat = materialRede,
                 DN = dn,
-                DN2 = (pe.Familia == "REDUCAO" || pe.Familia == "TE" || pe.Familia == "Y" || pe.Familia == "LUVA_LR") ? dn2 : 0,
+                DN2 = (pe.Familia == "REDUCAO" || pe.Familia == "TE" || pe.Familia == "Y" || pe.Familia == "LUVA_LR" || pe.Familia == "SELA") ? dn2 : 0,
                 PN = pe.PN,
                 EIn = pe.EIn, EOut = pe.EOut, EBr = pe.EBr, Cor = 250
             };
@@ -377,7 +379,7 @@ namespace RedesAgua
                     e.EIn = e.EOut = tp;
                     if (tp == Extremidade.Bolsa)
                     {
-                        L = (2 * Catalogo.BolsaMm(dn) + 30) * Mm;
+                        L = Math.Max(2 * Catalogo.BolsaMm(dn) + 30, pe.ComprimentoForcadoMm) * Mm;
                         corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r);
                         Fim(corpo, q, 0, +1, Extremidade.Bolsa, dn);
                         Fim(corpo, q, L, -1, Extremidade.Bolsa, dn);
@@ -419,7 +421,7 @@ namespace RedesAgua
                     double r2 = Catalogo.RaioExterno(dn2);
                     double b1 = Catalogo.BolsaMm(dn) * Mm, b2 = Catalogo.BolsaMm(dn2) * Mm;
                     double rb1 = r * 1.28, rb2 = r2 * 1.28;
-                    double lc = Math.Max(40 * Mm, Math.Abs(rb1 - rb2) * 1.2);
+                    double lc = Math.Max(Math.Max(40 * Mm, Math.Abs(rb1 - rb2) * 1.2), pe.ComprimentoForcadoMm * Mm - b1 - b2);
                     L = b1 + lc + b2;
                     corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, b1), rb1);
                     if (Math.Abs(rb1 - rb2) > 1e-6)
@@ -441,7 +443,7 @@ namespace RedesAgua
                     // Registro de manobra por alavanca (conforme a foto): corpo abaulado entre duas pontas
                     // (bolsa/flange), pescoco curto com colar e manipulo em T ao longo do fluxo.
                     double min = ComprimentoCorpoFim(e.EIn, dn) + ComprimentoCorpoFim(e.EOut, dn) + 30;
-                    L = Math.Max(Catalogo.RegistroComprimentoMm(dn) * 0.85, min) * Mm;
+                    L = Math.Max(Math.Max(Catalogo.RegistroComprimentoMm(dn) * 0.85, min), pe.ComprimentoForcadoMm) * Mm;
                     corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r * 1.12);
                     Fim(corpo, q, 0, +1, e.EIn, dn);
                     Fim(corpo, q, L, -1, e.EOut, dn);
@@ -597,7 +599,7 @@ namespace RedesAgua
                     double B = ComprimentoFim(e.EBr, dn2) * Mm + r + 100 * Mm;
                     double minL = (ComprimentoFim(e.EIn, dn) + ComprimentoFim(e.EOut, dn)
                                    + Catalogo.DiametroExternoMm(dn2) + 80) * Mm;
-                    L = Math.Max(2 * B, minL);
+                    L = Math.Max(Math.Max(2 * B, minL), pe.ComprimentoForcadoMm * Mm);
                     corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r);
 
                     Vector3d b = VetorDirecao(rumo, pe.Derivacao);
@@ -611,6 +613,39 @@ namespace RedesAgua
                     Fim(corpo, q, L, -1, e.EOut, dn);
                     var qb = new Quadro(centro, b);
                     Fim(corpo, qb, B, -1, e.EBr, dn2);
+                    e.Derivacao = new Porta { P = topo, D = b, DN = dn2, E = e.EBr, TemDirecao = true };
+                    Furar(corpo, q, 0, L, RaioInterno(dn));
+                    FurarSolido(corpo, Geometria.Cilindro(centro, topo + b * (1 * Mm), RaioInterno(dn2)));
+                    break;
+                }
+                case "SELA":
+                {
+                    // Te de sela (furo em carga): sela montada por fora do tubo, sem cortar a linha;
+                    // o tubo passa por dentro e a derivacao sai pelo furo feito sob pressao.
+                    e.EIn = e.EOut = Extremidade.Sela;
+                    double r2 = Catalogo.RaioExterno(dn2);
+                    L = Math.Max(Math.Max(Catalogo.DiametroExternoMm(dn2) * 1.5 + 80, Catalogo.DiametroExternoMm(dn) * 0.6),
+                                 pe.ComprimentoForcadoMm) * Mm;
+                    double rs = r * 1.2;
+                    corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r);
+                    Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, L * 0.04), q.W(0, 0, L * 0.96), rs));
+                    foreach (double zc in new[] { L * 0.1, L * 0.9 })
+                        Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, zc - 4 * Mm), q.W(0, 0, zc + 4 * Mm), rs * 1.06));
+
+                    Vector3d b = VetorDirecao(rumo, pe.Derivacao);
+                    Vector3d lado = rumo.CrossProduct(b).GetNormal();
+                    foreach (double zc in new[] { L * 0.1, L * 0.9 })
+                        foreach (int sg in new[] { -1, 1 })
+                        {
+                            Point3d c0 = q.W(0, 0, zc) + lado * (sg * (rs + 6 * Mm)) - b * (r * 0.2);
+                            Geometria.Unir(corpo, Geometria.Cilindro(c0 - b * (14 * Mm), c0 + b * (14 * Mm), 3.5 * Mm));
+                        }
+                    Point3d centro = q.W(0, 0, L / 2);
+                    double B = r + ComprimentoFim(e.EBr, dn2) * Mm + Math.Max(40 * Mm, r2 * 0.8);
+                    Point3d topo = centro + b * B;
+                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (r * 0.8), topo, r2));
+                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (r * 0.8), centro + b * (rs + 10 * Mm), r2 * 1.3));
+                    Fim(corpo, new Quadro(centro, b), B, -1, e.EBr, dn2);
                     e.Derivacao = new Porta { P = topo, D = b, DN = dn2, E = e.EBr, TemDirecao = true };
                     Furar(corpo, q, 0, L, RaioInterno(dn));
                     FurarSolido(corpo, Geometria.Cilindro(centro, topo + b * (1 * Mm), RaioInterno(dn2)));
