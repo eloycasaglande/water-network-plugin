@@ -261,6 +261,8 @@ namespace RedesAgua
                     add(0, "Tubos", Nome(r), r.DN, r.Len, "m", "");
                 else
                     add(1, "Pecas", Nome(r), r.DN, 1, "un", "");
+                if (r.Fam == "SELA")
+                    add(6, "Furos em carga", "Furo em carga DN" + r.DN2 + " em tubo DN" + r.DN + " (executar sob pressao, com maquina de furar)", r.DN, 1, "un", "");
                 if (r.Fam == "JD")
                 {
                     int nT = Catalogo.ParafusosQtd(r.DN), mT = Catalogo.ParafusosBitola(r.DN);
