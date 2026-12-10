@@ -555,7 +555,7 @@ function arcoOco(S,arc,r,ri,seg){
 }
 
 /* ---------- Construcao dos elementos ---------- */
-const COR={tubo:0x1d4fd8,aluminio:0xc0c0c0,peca:0x4a5058,reg:0xe02020,ret:0x20b020,vrp:0x20c8e0,vent:0xe8d400,bor:0xff8000,jd:0x909090,solda:0xff8000};
+const COR={tubo:0x1d4fd8,aluminio:0xc0c0c0,peca:0x4a5058,reg:0xe02020,ret:0x20b020,vrp:0x20c8e0,vent:0xe8d400,bor:0xff8000,jd:0x909090,solda:0xff8000,sela:0x8e44ad};
 const MAT_FOFO=m=>(m==='DEFoFo'||m==='PVCO')?'FoFo':m;
 function construir(cmd,src){
   const fam=cmd.tipo, dn=cmd.dn||src.dn, d=src.d.clone().normalize(), p0=src.p;
@@ -735,22 +735,29 @@ function construir(cmd,src){
       e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
       break}
     case 'SELA':{
-      e.eIn=e.eOut='SELA'; setCor(COR.peca);
+      e.eIn=e.eOut='SELA'; setCor(COR.sela);
       const r2=rExt(dn2), ri2=rInt(dn2);
-      L=Math.max(Cat.de(dn2)*1.5+80,Cat.de(dn)*0.6,(cmd.lenForcado||0))*Mm;
-      const b=alvo(d,cmd.dir||'Cima'), centro=W(0,0,L/2), rs=r*1.2;
-      const B=r+lenCorpoFim(e.eBr,dn2)*Mm+Math.max(40*Mm,r2*0.8);
-      oco(S,W(0,0,0),W(0,0,L),r,r,ri,ri);                               // tubo da linha, passa por dentro
-      oco(S,W(0,0,L*0.04),W(0,0,L*0.96),rs,rs,r*0.995,r*0.995);          // casco da sela
-      for(const z of [L*0.1,L*0.9]) oco(S,W(0,0,z-4*Mm),W(0,0,z+4*Mm),rs*1.06,rs*1.06,r*0.995,r*0.995); // cintas
-      const lado=new V3().crossVectors(d,b).normalize();
-      for(const z of [L*0.1,L*0.9]) for(const sg of [-1,1]){                // parafusos de aperto
-        const c0=W(0,0,z).addScaledVector(lado,sg*(rs+6*Mm)).addScaledVector(b,-r*0.2);
-        maci(S,c0.clone().addScaledVector(b,-14*Mm),c0.clone().addScaledVector(b,14*Mm),3.5*Mm);
+      const padR=Math.max(r2*1.7,r*0.4), sw=Math.max(22*Mm,r*0.16), rst=r*1.1;
+      L=Math.max(2*(padR+1.5*sw),(cmd.lenForcado||0)*Mm);
+      const b=alvo(d,cmd.dir||'Cima'), lado=new V3().crossVectors(d,b).normalize(), centro=W(0,0,L/2);
+      oco(S,W(0,0,0),W(0,0,L),r,r,ri,ri);                                    // tubo da linha, passa por dentro
+      oco(S,W(0,0,L/2-padR),W(0,0,L/2+padR),r*1.1,r*1.1,r*0.995,r*0.995);     // corpo da sela abraçando o tubo
+      for(const sg of [-1,1]){                                               // cintas de aço com orelhas e parafusos
+        const zc=L/2+sg*(padR+sw), a0=zc-sw/2, a1=zc+sw/2;
+        oco(S,W(0,0,a0),W(0,0,a1),rst*1.04,rst*1.04,r*0.995,r*0.995);
+        for(const sd of [-1,1]){
+          const c0=W(0,0,zc).addScaledVector(lado,sd*(rst+7*Mm));
+          maci(S,c0.clone().addScaledVector(d,-sw*0.5),c0.clone().addScaledVector(d,sw*0.5),6*Mm,6*Mm);
+          maci(S,c0.clone().addScaledVector(b,-18*Mm),c0.clone().addScaledVector(b,18*Mm),3.5*Mm);
+          maci(S,c0.clone().addScaledVector(b,-18*Mm),c0.clone().addScaledVector(b,-12*Mm),6*Mm);
+        }
       }
+      const hb=r*1.1;                                                        // cúpula da sela
+      oco(S,centro.clone().addScaledVector(b,hb*0.9),centro.clone().addScaledVector(b,hb+padR*0.35),padR,padR,ri2,ri2);
+      oco(S,centro.clone().addScaledVector(b,hb+padR*0.3),centro.clone().addScaledVector(b,hb+padR*0.5),padR*0.8,padR*0.8,ri2,ri2);
+      const yN=hb+padR*0.45, B=yN+lenCorpoFim(e.eBr,dn2)*Mm+Math.max(30*Mm,r2*0.6);
       const topo=centro.clone().addScaledVector(b,B);
-      oco(S,centro.clone().addScaledVector(b,r*0.8),topo,r2,r2,ri2,ri2);
-      oco(S,centro.clone().addScaledVector(b,r*0.8),centro.clone().addScaledVector(b,rs+10*Mm),r2*1.3,r2*1.3,ri2,ri2);
+      oco(S,centro.clone().addScaledVector(b,yN-Mm),topo,r2*1.28,r2*1.28,ri2,ri2);   // pescoço da derivação
       Fim(S,new Quadro(centro,b),B,-1,e.eBr,dn2);
       e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
       break}

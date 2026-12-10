@@ -620,31 +620,36 @@ namespace RedesAgua
                 }
                 case "SELA":
                 {
-                    // Te de sela (furo em carga): sela montada por fora do tubo, sem cortar a linha;
-                    // o tubo passa por dentro e a derivacao sai pelo furo feito sob pressao.
+                    // Te de sela (furo em carga): corpo da sela abracando o tubo, duas cintas com orelhas e
+                    // parafusos, cupula e pescoco da derivacao. O tubo passa por dentro, sem ser cortado.
                     e.EIn = e.EOut = Extremidade.Sela;
+                    e.Cor = 6;   // magenta: destaca a sela da linha
                     double r2 = Catalogo.RaioExterno(dn2);
-                    L = Math.Max(Math.Max(Catalogo.DiametroExternoMm(dn2) * 1.5 + 80, Catalogo.DiametroExternoMm(dn) * 0.6),
-                                 pe.ComprimentoForcadoMm) * Mm;
-                    double rs = r * 1.2;
-                    corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r);
-                    Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, L * 0.04), q.W(0, 0, L * 0.96), rs));
-                    foreach (double zc in new[] { L * 0.1, L * 0.9 })
-                        Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, zc - 4 * Mm), q.W(0, 0, zc + 4 * Mm), rs * 1.06));
-
+                    double padR = Math.Max(r2 * 1.7, r * 0.4), sw = Math.Max(22 * Mm, r * 0.16), rst = r * 1.1;
+                    L = Math.Max(2 * (padR + 1.5 * sw), pe.ComprimentoForcadoMm * Mm);
                     Vector3d b = VetorDirecao(rumo, pe.Derivacao);
                     Vector3d lado = rumo.CrossProduct(b).GetNormal();
-                    foreach (double zc in new[] { L * 0.1, L * 0.9 })
-                        foreach (int sg in new[] { -1, 1 })
-                        {
-                            Point3d c0 = q.W(0, 0, zc) + lado * (sg * (rs + 6 * Mm)) - b * (r * 0.2);
-                            Geometria.Unir(corpo, Geometria.Cilindro(c0 - b * (14 * Mm), c0 + b * (14 * Mm), 3.5 * Mm));
-                        }
                     Point3d centro = q.W(0, 0, L / 2);
-                    double B = r + ComprimentoFim(e.EBr, dn2) * Mm + Math.Max(40 * Mm, r2 * 0.8);
+                    corpo = Geometria.Cilindro(q.W(0, 0, 0), q.W(0, 0, L), r);
+                    Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, L / 2 - padR), q.W(0, 0, L / 2 + padR), r * 1.1));
+                    foreach (int sg in new[] { -1, 1 })
+                    {
+                        double zc = L / 2 + sg * (padR + sw);
+                        Geometria.Unir(corpo, Geometria.Cilindro(q.W(0, 0, zc - sw / 2), q.W(0, 0, zc + sw / 2), rst * 1.04));
+                        foreach (int sd in new[] { -1, 1 })
+                        {
+                            Point3d c0 = q.W(0, 0, zc) + lado * (sd * (rst + 7 * Mm));
+                            Geometria.Unir(corpo, Geometria.Cilindro(c0 - rumo * (sw * 0.5), c0 + rumo * (sw * 0.5), 6 * Mm));
+                            Geometria.Unir(corpo, Geometria.Cilindro(c0 - b * (18 * Mm), c0 + b * (18 * Mm), 3.5 * Mm));
+                            Geometria.Unir(corpo, Geometria.Cilindro(c0 - b * (18 * Mm), c0 - b * (12 * Mm), 6 * Mm));
+                        }
+                    }
+                    double hb = r * 1.1, yN = hb + padR * 0.45;
+                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (hb * 0.9), centro + b * (hb + padR * 0.35), padR));
+                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (hb + padR * 0.3), centro + b * (hb + padR * 0.5), padR * 0.8));
+                    double B = yN + ComprimentoFim(e.EBr, dn2) * Mm + Math.Max(30 * Mm, r2 * 0.6);
                     Point3d topo = centro + b * B;
-                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (r * 0.8), topo, r2));
-                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (r * 0.8), centro + b * (rs + 10 * Mm), r2 * 1.3));
+                    Geometria.Unir(corpo, Geometria.Cilindro(centro + b * (yN - 1 * Mm), topo, r2 * 1.28));
                     Fim(corpo, new Quadro(centro, b), B, -1, e.EBr, dn2);
                     e.Derivacao = new Porta { P = topo, D = b, DN = dn2, E = e.EBr, TemDirecao = true };
                     Furar(corpo, q, 0, L, RaioInterno(dn));

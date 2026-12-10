@@ -46,6 +46,7 @@ namespace RedesAgua
         readonly List<int> cores = new List<int>();
 
         public static readonly int CAzul = Color.FromArgb(40, 104, 186).ToArgb();
+        public static readonly int CRoxo = Color.FromArgb(142, 68, 173).ToArgb();
         public static readonly int CAzulEscuro = Color.FromArgb(28, 80, 156).ToArgb();
         public static readonly int CCinza = Color.FromArgb(178, 181, 190).ToArgb();
         public static readonly int CEscuro = Color.FromArgb(22, 30, 46).ToArgb();
@@ -448,17 +449,23 @@ namespace RedesAgua
                 }
                 case "SELA":
                 {
-                    // te de sela: sela sobre o tubo (que passa por dentro), com saida para o furo em carga
-                    double Ls = Math.Max(3 * r2 + 80, r * 1.2), rs = r * 1.2;
-                    Tubo(m, O, new V(Ls, 0, 0), r, Malha.CAzul);
-                    m.Cil(new V(Ls * 0.04, 0, 0), new V(Ls * 0.96, 0, 0), rs, Malha.CAzul);
-                    m.Cil(new V(Ls * 0.1 - 4, 0, 0), new V(Ls * 0.1 + 4, 0, 0), rs * 1.06, Malha.CAzul);
-                    m.Cil(new V(Ls * 0.9 - 4, 0, 0), new V(Ls * 0.9 + 4, 0, 0), rs * 1.06, Malha.CAzul);
+                    // te de sela: corpo abracando o tubo, cintas com orelhas, cupula e pescoco da derivacao
+                    double padR = Math.Max(r2 * 1.7, r * 0.4), sw = Math.Max(22.0, r * 0.16), rst = r * 1.1;
+                    double Ls = 2 * (padR + 1.5 * sw);
                     V Ds = DirDe(p.Direcao);
+                    Tubo(m, O, new V(Ls, 0, 0), r, Malha.CAzul);
+                    m.Cil(new V(Ls / 2 - padR, 0, 0), new V(Ls / 2 + padR, 0, 0), r * 1.1, Malha.CRoxo);
+                    foreach (int sg in new[] { -1, 1 })
+                    {
+                        double zc = Ls / 2 + sg * (padR + sw);
+                        m.Cil(new V(zc - sw / 2, 0, 0), new V(zc + sw / 2, 0, 0), rst * 1.04, Malha.CRoxo);
+                    }
                     V Cs = new V(Ls / 2, 0, 0);
-                    V Ps = Cs + Ds * (r + CorpoLen(p.EBr, dn2) + Math.Max(40, r2 * 0.8));
-                    m.Cil(Cs + Ds * (r * 0.8), Ps, r2, Malha.CAzul);
-                    m.Cil(Cs + Ds * (r * 0.8), Cs + Ds * (rs + 10), r2 * 1.3, Malha.CAzul);
+                    double hb = r * 1.1, yN = hb + padR * 0.45;
+                    m.Cil(Cs + Ds * (hb * 0.9), Cs + Ds * (hb + padR * 0.35), padR, Malha.CRoxo);
+                    m.Cil(Cs + Ds * (hb + padR * 0.3), Cs + Ds * (hb + padR * 0.5), padR * 0.8, Malha.CRoxo);
+                    V Ps = Cs + Ds * (yN + CorpoLen(p.EBr, dn2) + Math.Max(30, r2 * 0.6));
+                    m.Cil(Cs + Ds * (yN - 1), Ps, r2 * 1.28, Malha.CRoxo);
                     Fim(m, p.EBr, Ps, -Ds, dn2);
                     break;
                 }
