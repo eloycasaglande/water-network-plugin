@@ -426,6 +426,15 @@ function oco(S,a,b,r1,r2,i1,i2){
   anel(S,a,d,i1,r1); anel(S,b,d,i2,r2);
 }
 const maci=(S,a,b,r1,r2)=>oco(S,a,b,r1,r2===undefined?r1:r2,0,0);
+// setor de coroa (casca grossa) ao longo de d, a partir de p0: raio rIn..rOut, aberto 'abertura' graus centrado na direcao u
+function arcoSolido(S,p0,d,u,rIn,rOut,len,abertura,mat){
+  const h=abertura/2*Math.PI/180, c=Math.PI/2, sh=new THREE.Shape();
+  sh.absarc(0,0,rOut,c-h,c+h,false); sh.absarc(0,0,rIn,c+h,c-h,true);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false,curveSegments:28}),mat||S.mr);
+  const dd=d.clone().normalize(), uu=u.clone().normalize();
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(uu,dd),uu,dd));
+  m.position.copy(p0); S.g.add(m);
+}
 function caixa(S,c,ex,ey,ez,lx,ly,lz){
   const m=new THREE.Mesh(new THREE.BoxGeometry(lx,ly,lz),S.mo);
   m.position.copy(c); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex,ey,ez)); S.g.add(m);
@@ -735,29 +744,43 @@ function construir(cmd,src){
       e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
       break}
     case 'SELA':{
+      // Tê de sela (furo em carga) de ferro dúctil: corpo em meia-casca sobre o tubo, duas cintas de aço inox
+      // (55 mm) pela parte de baixo, 8 parafusos nas orelhas, cúpula/pescoço e flange de saída.
       e.eIn=e.eOut='SELA'; setCor(COR.sela);
-      const r2=rExt(dn2), ri2=rInt(dn2);
-      const padR=Math.max(r2*1.7,r*0.4), sw=Math.max(22*Mm,r*0.16), rst=r*1.1;
-      L=Math.max(2*(padR+1.5*sw),(cmd.lenForcado||0)*Mm);
+      const De2=Cat.de(dn2), r2=rExt(dn2), ri2=rInt(dn2);
+      const t=Math.max(10*Mm,r*0.09), rOut=r+t;
+      const Wb=(De2*1.7+40)*Mm, sw=Math.max(55,Cat.de(dn)*0.12)*Mm, gap=6*Mm;
+      L=Wb+2*(sw+gap); if((cmd.lenForcado||0)*Mm>L) L=cmd.lenForcado*Mm;
+      const zb=(L-Wb)/2;                                                    // início do corpo
       const b=alvo(d,cmd.dir||'Cima'), lado=new V3().crossVectors(d,b).normalize(), centro=W(0,0,L/2);
-      oco(S,W(0,0,0),W(0,0,L),r,r,ri,ri);                                    // tubo da linha, passa por dentro
-      oco(S,W(0,0,L/2-padR),W(0,0,L/2+padR),r*1.1,r*1.1,r*0.995,r*0.995);     // corpo da sela abraçando o tubo
-      for(const sg of [-1,1]){                                               // cintas de aço com orelhas e parafusos
-        const zc=L/2+sg*(padR+sw), a0=zc-sw/2, a1=zc+sw/2;
-        oco(S,W(0,0,a0),W(0,0,a1),rst*1.04,rst*1.04,r*0.995,r*0.995);
-        for(const sd of [-1,1]){
-          const c0=W(0,0,zc).addScaledVector(lado,sd*(rst+7*Mm));
-          maci(S,c0.clone().addScaledVector(d,-sw*0.5),c0.clone().addScaledVector(d,sw*0.5),6*Mm,6*Mm);
-          maci(S,c0.clone().addScaledVector(b,-18*Mm),c0.clone().addScaledVector(b,18*Mm),3.5*Mm);
-          maci(S,c0.clone().addScaledVector(b,-18*Mm),c0.clone().addScaledVector(b,-12*Mm),6*Mm);
+      const Sp=Sx(g,COR.tubo), Si=Sx(g,0xb9c0c8);
+      oco(Sp,W(0,0,0),W(0,0,L),r,r,ri,ri);                                  // tubo da linha, passa por dentro
+      arcoSolido(S,W(0,0,zb),d,b,r,rOut,Wb,150,S.mr);                       // corpo (meia-casca superior)
+      for(const z0 of [zb-sw-gap,zb+Wb+gap]){                               // cintas inox: arco inferior
+        arcoSolido(Si,W(0,0,z0),d,b.clone().negate(),r+0.5*Mm,r+5*Mm,sw,215,Si.mr);
+      }
+      // orelhas (corpo + cintas) e parafusos
+      const eh=16*Mm, ew=Math.max(24*Mm,r*0.12);
+      for(const sg of [-1,1]){
+        const cx=W(0,0,zb+Wb/2).addScaledVector(lado,sg*(r+ew/2));
+        caixa(S,cx,lado,b,d,ew,eh,Wb);
+        for(const z0 of [zb-sw-gap,zb+Wb+gap]){
+          const cs=W(0,0,z0+sw/2).addScaledVector(lado,sg*(r+ew/2));
+          caixa(Si,cs,lado,b,d,ew,eh,sw);
+          for(const k of [-1,1]){
+            const bp=cs.clone().addScaledVector(d,k*sw*0.25).addScaledVector(lado,sg*0);
+            maci(Si,bp.clone().addScaledVector(b,-eh/2-14*Mm),bp.clone().addScaledVector(b,eh/2+10*Mm),4.5*Mm);
+            maci(Si,bp.clone().addScaledVector(b,eh/2),bp.clone().addScaledVector(b,eh/2+8*Mm),8*Mm);
+          }
         }
       }
-      const hb=r*1.1;                                                        // cúpula da sela
-      oco(S,centro.clone().addScaledVector(b,hb*0.9),centro.clone().addScaledVector(b,hb+padR*0.35),padR,padR,ri2,ri2);
-      oco(S,centro.clone().addScaledVector(b,hb+padR*0.3),centro.clone().addScaledVector(b,hb+padR*0.5),padR*0.8,padR*0.8,ri2,ri2);
-      const yN=hb+padR*0.45, B=yN+lenCorpoFim(e.eBr,dn2)*Mm+Math.max(30*Mm,r2*0.6);
+      // cúpula, pescoço e flange
+      const rBase=Math.min(r2*1.75,rOut*0.85,Wb*0.48);
+      const y0=Math.sqrt(rOut*rOut-rBase*rBase)-2*Mm, hh=r2*0.75, rn=r2*1.3;
+      oco(S,centro.clone().addScaledVector(b,y0),centro.clone().addScaledVector(b,y0+hh),rBase,rn,ri2,ri2);
+      const tF=Cat.flT(dn2)*Mm, B=y0+hh+Math.max(60*Mm,De2*0.4*Mm)+tF;
       const topo=centro.clone().addScaledVector(b,B);
-      oco(S,centro.clone().addScaledVector(b,yN-Mm),topo,r2*1.28,r2*1.28,ri2,ri2);   // pescoço da derivação
+      oco(S,centro.clone().addScaledVector(b,y0+hh-Mm),topo,rn,rn,ri2,ri2);
       Fim(S,new Quadro(centro,b),B,-1,e.eBr,dn2);
       e.pBr={p:topo,d:b,dn:dn2,end:e.eBr};
       break}
@@ -1941,7 +1964,7 @@ canvas.addEventListener('pointerleave',()=>{hovEv=null;esconderHover()});
 
 /* ---------- Quantitativo ---------- */
 function quantitativo(){
-  const tubos={},pecas={},verif=[],jun={};
+  const tubos={},pecas={},verif=[],jun={},furos={};
   const get=(o,k,fn)=>o[k]||(o[k]=fn());
   for(const e of rede){
     if(e.fam==='TUBO') get(tubos,`${e.mat}|${e.dn}`,()=>({mat:e.mat,dn:e.dn,cm:0})).cm+=e.len;
@@ -1950,6 +1973,7 @@ function quantitativo(){
       const dn=e.dn2?`DN${e.dn}×DN${e.dn2}`:`DN${e.dn}`;
       const nome=e.nome+(e.ang?` ${String(e.ang).replace('.',',')}°`:'');
       get(pecas,`${e.nome}|${dn}|${e.ang}|${ends}`,()=>({nome,dn,ends,q:0})).q++;
+      if(e.fam==='SELA') get(furos,`${e.dn}|${e.dn2}`,()=>({dn:e.dn,dn2:e.dn2,q:0})).q++;
     }
     if(e.from){
       const o=byId(e.from.id), port=e.from.port==='Br'?o.pBr:e.from.port==='In'?{end:o.eIn}:o.pOut, kind=compat(port.end,e.eIn);
@@ -1965,6 +1989,7 @@ function quantitativo(){
   const lin=[];
   for(const x of Object.values(tubos).sort((a,b)=>a.dn-b.dn)) lin.push(['Tubos',`Tubo ${x.mat} DN${x.dn}`,'m',(x.cm/100).toFixed(2).replace('.',',')]);
   for(const x of Object.values(pecas)) lin.push(['Peças',`${x.nome} ${x.dn} (${x.ends})`,'un',x.q]);
+  for(const x of Object.values(furos)) lin.push(['Furos em carga',`Furo em carga DN${x.dn2} em tubo DN${x.dn} (executar sob pressão, com máquina de furar)`,'un',x.q]);
   for(const x of Object.values(jun)){
     if(x.kind==='FLANGE'){
       const [n,m,L]=kitFlange(x.dn,pnQuant);
