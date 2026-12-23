@@ -89,7 +89,13 @@ dialog#dlgEd{max-width:460px;min-width:340px}
 .edg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
 .edg label.ck{flex-direction:row;align-items:center;gap:6px}
 .edg .sub{grid-column:1/3;font-weight:700;margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
-dialog#dlgGuia{max-width:640px}
+dialog#dlgGuia{max-width:720px;width:min(720px,94vw)}
+.gtabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 4px;border-bottom:1px solid var(--line)}
+.gtab{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:transparent;padding:6px 12px;font-weight:600}
+.gtab.on{border-bottom-color:var(--acc);background:var(--bg)}
+.gt{width:100%;border-collapse:collapse;font-size:14px}
+.gt td{padding:6px 8px;border-bottom:1px dotted var(--line);vertical-align:top}
+.gt td:first-child{white-space:nowrap;width:1%}
 .passo{display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .passo .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
 .passo .t{font-size:16px;line-height:1.45}
@@ -186,7 +192,8 @@ h3{margin:10px 0 0;font-size:14px}
     <div class="sec"><b>1. Entradas (onde a água entra)</b>
       <div class="mut">Só dá para marcar numa <b>ponta livre</b>. No meio da rede é preciso uma peça de derivação (Tê, Y ou colar de tomada).</div>
       <div id="sListaE"></div>
-      <div class="mut" style="margin-top:6px"><b>Nova entrada</b></div>
+      <div class="mut" style="margin-top:6px"><b id="sEdTit">Nova entrada</b> <button id="sEdFim" class="hide" title="Terminar a edição e voltar a criar nova entrada">Concluir edição</button></div>
+      <div id="sEdAviso" class="mut hide" style="margin:2px 0">Editando a entrada marcada: o que você mudar abaixo vale <b>na hora</b>. Para mudar de lugar, clique em "Marcar entrada na rede" e depois na nova ponta.</div>
       <select id="sTipo"><option value="rsv">Reservatório do mapa</option><option value="res">Ponto com nível d'água / pressão</option><option value="ext">Vem de outra rede (pressão conhecida)</option><option value="bomba">Bomba (curva simples)</option></select>
       <div id="sRsvBox"><label>Reservatório<select id="sRsvSel"></select></label>
         <label>Nível atual da água (m)<input type="number" id="sRsvNivel" step="0.1" min="0"></label>
@@ -275,9 +282,12 @@ h3{margin:10px 0 0;font-size:14px}
 </dialog>
 
 <dialog id="dlgGuia">
-  <h2 style="margin:0 0 2px;font-size:22px">Guia rápido: vamos fazer um cano!</h2>
+  <h2 style="margin:0 0 2px;font-size:22px">Guia rápido</h2>
+  <div class="gtabs" role="tablist">
+    <button class="gtab on" data-t="g1">Primeiro cano</button><button class="gtab" data-t="g2">Menu: o que cada botão faz</button><button class="gtab" data-t="g3">Reservatório</button><button class="gtab" data-t="g4">Simulação</button>
+  </div>
+  <div class="gpane" id="g1">
   <div style="color:var(--mut);font-size:14px">É como brincar de montar canos. Siga os passos, um de cada vez.</div>
-
   <div class="passo"><div class="n">1</div><div class="t">Aperte o botão azul <b>Rede</b> lá em cima.<small>Pronto! Você pegou o primeiro cano.</small></div></div>
   <div class="passo"><div class="n">2</div><div class="t">Lá embaixo o computador faz perguntas. Aperte <span class="tecla">Enter</span> duas vezes para dizer "pode ser".<small>Ele pergunta do que o cano é feito e o tamanho dele.</small></div></div>
   <div class="passo"><div class="n">3</div><div class="t">Clique em qualquer lugar da tela grande do desenho. É onde o cano começa.<small>Ou digite <b>0,0,0</b> e aperte <span class="tecla">Enter</span>.</small></div></div>
@@ -289,12 +299,14 @@ h3{margin:10px 0 0;font-size:14px}
   <div class="passo"><div class="n">9</div><div class="t">Para olhar de outro jeito: segure o <b>botão direito</b> do mouse e arraste para girar. Gire a <b>rodinha</b> para chegar perto ou longe.<small>Os botões <b>Iso</b>, <b>Planta</b> e <b>Frente</b> mudam de lado de uma vez. <b>Zoom ext.</b> mostra tudo.</small></div></div>
   <div class="passo"><div class="n">10</div><div class="t">Quer saber o que é uma peça? Passe o mouse em cima dela e espere.<small>Aparece uma caixinha com o nome e o tamanho.</small></div></div>
   <div class="passo"><div class="n">11</div><div class="t">Errou uma medida? Clique no elemento (ou dê <b>duplo clique</b>) e use <b>Editar</b>.<small>Dá para mudar tamanho, DN, extremidades e o reservatório sem apagar nada: o que foi ligado depois acompanha.</small></div></div>
-  <div class="passo"><div class="n">12</div><div class="t">Quer uma caixa d'água? Clique em <b>Reservatório</b> e responda (volume, altura, nível, onde fica a saída). Depois use <b>Rede</b> e clique na saída dele: o cano gruda sozinho.<small>Em tubos, entrada e saída de água só ficam em <b>pontas livres</b>. No meio da rede, use um Tê, Y ou colar de tomada (Tê de sela).</small></div></div>
-  <div class="passo"><div class="n">13</div><div class="t">Quer ver a água correndo? Clique em <b>Simular fluxo</b>. Marque a <b>entrada</b> (o reservatório já entra sozinho) e as <b>saídas</b>, com vazão e/ou pressão.<small>Clique num <b>registro</b> para abrir/fechar e veja a água parar. As cores mostram a pressão; as gotas mostram o sentido; a caixa "Simular esvaziamento" mostra o reservatório baixando e quanto tempo leva.</small></div></div>
-  <div class="passo"><div class="n">14</div><div class="t">Para guardar, clique em <b>Salvar</b> (gera um arquivo; para continuar depois, <b>Abrir ▾ → Abrir projeto</b>). Tem uma planta em imagem ou PDF? <b>Abrir ▾ → Inserir planta de fundo</b> e desenhe por cima.<small>Para a lista de materiais, impressão, arquivo CAD (DXF) ou foto da tela, use <b>Exportar ▾</b>. Impressora preto e branco? Escolha <b>Imprimir preto e branco</b>.</small></div></div>
-
+  
   <h3 style="margin-top:14px">Treino de 1 minuto</h3>
   <div class="treino">Aperte <b>Rede</b> → <span class="tecla">Enter</span> → <span class="tecla">Enter</span> → digite <b>0,0,0</b> <span class="tecla">Enter</span> → digite <b>500</b> <span class="tecla">Enter</span> → <span class="tecla">Enter</span>.<br>Você acabou de desenhar um cano de 5 metros!</div>
+  
+  </div>
+  <div class="gpane hide" id="g2"><table class="gt"><tr><td><b>Rede</b></td><td>Começa um trecho de rede novo: pergunta material e DN, onde começa, e você vai digitando comprimentos ou clicando. Enter sem texto termina.</td></tr><tr><td><b>Continuar</b></td><td>Continua a rede a partir de uma peça que já existe (entrada, saída ou derivação). Use para ramais e para ligar depois de um reservatório.</td></tr><tr><td><b>Reservatório</b></td><td>Coloca uma caixa d'água/reservatório no mapa, com volume, altura, nível e saída para ligar a tubulação. Veja a aba <b>Reservatório</b>.</td></tr><tr><td><b>Editar</b></td><td>Muda medidas de algo que já existe (DN, comprimento, ângulo, extremidades, dados do reservatório, posição do início) sem apagar. O que foi ligado depois acompanha. Atalho: duplo clique no elemento.</td></tr><tr><td><b>Simular fluxo</b></td><td>Liga o painel de simulação hidráulica: entradas, saídas, registros, pressões, velocidades, animação e esvaziamento. Veja a aba <b>Simulação</b>.</td></tr><tr><td><b>↶ Desfazer / ↷ Refazer</b></td><td>Voltam e avançam as alterações (Ctrl+Z / Ctrl+Y). Valem também para edições e mudanças de registro.</td></tr><tr><td><b>Apagar</b></td><td>Apaga o que está selecionado (tecla Delete). Se houver peças ligadas depois, ele pergunta se apaga também.</td></tr><tr><td><b>Limpar</b></td><td>Apaga tudo o que está no desenho. Dá para desfazer.</td></tr><tr><td><b>Salvar</b></td><td>Baixa o projeto como arquivo (.json) no seu computador, com a rede, a simulação e as entradas/saídas. O navegador também guarda uma cópia automática.</td></tr><tr><td><b>Abrir ▾</b></td><td><b>Abrir projeto</b>: carrega um arquivo salvo. <b>Inserir planta de fundo</b>: coloca uma imagem ou PDF sob a rede para você desenhar por cima (dá para calibrar a escala, mover e ajustar a transparência).</td></tr><tr><td><b>Exportar ▾</b></td><td>Tudo o que sai do programa: <b>Quantitativo</b> (lista de materiais, com CSV), <b>Imprimir colorido</b> e <b>preto e branco</b>, <b>DXF</b> (eixos da rede para ZWCAD/AutoCAD, em metros) e <b>PNG</b> (foto da tela atual).</td></tr><tr><td><b>Iso · Planta · Frente · Zoom ext.</b></td><td>Mudam o ponto de vista de uma vez. Zoom ext. enquadra tudo. Botão direito do mouse gira; rodinha aproxima; botão do meio move.</td></tr><tr><td><b>Orto (F8)</b></td><td>Trava o desenho em linhas retas, nos eixos.</td></tr><tr><td><b>Snap (F3)</b></td><td>Faz o cursor grudar em pontas e peças que já existem, para ligar sem erro.</td></tr><tr><td><b>?</b></td><td>Lista completa de comandos e atalhos.</td></tr></table><div class="mut" style="margin-top:8px">Dica: passe o mouse sobre qualquer botão para ver uma explicação curta.</div></div>
+  <div class="gpane hide" id="g3"><div class="passo"><div class="n">1</div><div class="t">Clique em <b>Reservatório</b> e responda as perguntas.<small>Material da tubulação, forma (cilíndrico ou retangular), <b>volume útil</b> (m³), <b>altura útil</b> da água (m), <b>nível atual</b> (m), DN, <b>altura da saída</b> acima da base (m) e o lado da saída. Por fim, o centro da base: o Z é a cota do terreno.</small></div></div><div class="passo"><div class="n">2</div><div class="t">Ligue a tubulação na saída.<small>Use <b>Rede</b> e clique na saída lateral do reservatório (o ponto gruda sozinho). A entrada, no topo, serve para encher; ela só mostra a flange.</small></div></div><div class="passo"><div class="n">3</div><div class="t">Entenda o nível e a saída.<small>A água só sai <b>acima</b> da altura da saída. O que está abaixo é volume morto: não sai. A pressão na saída é o nível menos a altura da saída (em mca).</small></div></div><div class="passo"><div class="n">4</div><div class="t">Mudou de ideia? Use <b>Editar</b>.<small>Dê duplo clique no reservatório (ou use Editar, ou o botão "Editar este reservatório" no painel de simulação). Mude volume, altura, nível, saída, DN, posição ou reabastecimento sem apagar; a rede ligada acompanha.</small></div></div><div class="passo"><div class="n">5</div><div class="t">Pode ter vários reservatórios.<small>Cada um vira uma <b>entrada</b> da simulação. Se mais de um alimenta a rede, a vazão se divide conforme a carga de cada um; o de nível mais alto fornece mais.</small></div></div><div class="passo"><div class="n">6</div><div class="t">Reabastecimento (opcional).<small>No painel de simulação, informe a vazão (L/s) que entra no reservatório. O nível baixa só pela diferença entre o que sai e o que entra.</small></div></div></div>
+  <div class="gpane hide" id="g4"><div class="passo"><div class="n">1</div><div class="t">Clique em <b>Simular fluxo</b> e defina as <b>entradas</b>.<small>Reservatórios do mapa entram sozinhos. Outros tipos: ponto com nível/pressão, <b>rede existente</b> (você só informa a pressão que já vem, e a cota se quiser) e bomba (curva simples). Pode haver várias entradas.</small></div></div><div class="passo"><div class="n">2</div><div class="t">Marque entradas e saídas só em <b>pontas livres</b>.<small>Aparecem bolinhas amarelas nos pontos permitidos. No meio da rede é preciso uma peça de derivação: <b>Tê, Y ou colar de tomada (Tê de sela)</b>, e marcar a saída na derivação livre dela.</small></div></div><div class="passo"><div class="n">3</div><div class="t">Defina as <b>saídas</b> (consumos).<small>Só <b>vazão</b>: consumo fixo. Só <b>pressão</b>: a vazão é calculada para manter essa pressão (0 = descarga livre, vale a regra de Torricelli). Os dois: vazão fixa, e a pressão vira o mínimo exigido (gera alerta se faltar).</small></div></div><div class="passo"><div class="n">4</div><div class="t">Abra e feche <b>registros</b> clicando neles.<small>Registro fechado isola o ramo: a água para ali. A lista "Registros e válvulas" no painel também abre e fecha, e há "Abrir todos". Válvulas de retenção e VRP (redutora de pressão) também são consideradas.</small></div></div><div class="passo"><div class="n">5</div><div class="t">Leia as <b>cores</b> e a animação.<small>Cor por pressão (vermelho = pouca, verde = boa, roxo = muita), por velocidade ou com/sem água. As gotas e setas mostram o sentido; você pode ligar/desligar a animação, as setas, as etiquetas e a transparência dos tubos, e mudar a velocidade.</small></div></div><div class="passo"><div class="n">6</div><div class="t"><b>Esvaziamento do reservatório</b>.<small>No bloco 4 do painel, clique em ▶ Simular esvaziamento: o nível baixa no desenho, a vazão e as pressões diminuem junto (como na lei de Torricelli) e aparece o tempo total até esvaziar. Escolha a velocidade do tempo (de tempo real a 1 h por segundo).</small></div></div><div class="passo"><div class="n">7</div><div class="t">Mexer em registro durante o esvaziamento <b>não reinicia</b>.<small>Fechou? O nível para e espera. Reabriu? Continua de onde parou. Só o botão <b>Reiniciar</b> (ou mudar o nível à mão) volta ao início. Abaixo da altura da saída nada sai: o reservatório "esvazia" ao chegar nela.</small></div></div><div class="passo"><div class="n">8</div><div class="t">Confira os <b>alertas</b> e o resumo.<small>O painel mostra vazão total, pressão mínima e máxima, velocidade acima de 3 m/s, pressão insuficiente, saída sem derivação, trechos sem água e o detalhe por trecho. Dá para baixar tudo em CSV.</small></div></div><div class="mut" style="margin-top:6px">Limites: o cálculo é em regime permanente a cada instante (sem golpe de aríete), com perdas por Hazen-Williams e perdas localizadas nas peças. Use como apoio de projeto e confira com o responsável técnico.</div></div>
   <div class="btns"><button class="pri" id="guiaFechar">Entendi!</button></div>
 </dialog>
 
@@ -2075,6 +2087,7 @@ $('ajuda').onclick=()=>{$('dlgAjuda').showModal();$('dlgAjuda').scrollTop=0};
 $('ajudaFechar').onclick=()=>$('dlgAjuda').close();
 $('guia').onclick=()=>{$('dlgGuia').showModal();$('dlgGuia').scrollTop=0};
 $('guiaFechar').onclick=()=>$('dlgGuia').close();
+document.querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.gtab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.gpane').forEach(x=>x.classList.toggle('hide',x.id!==b.dataset.t));$('dlgGuia').scrollTop=0});
 
 /* ---------- Hover sobre as pecas ---------- */
 const hov=$('hov'); let hovId=null, hovRaf=0, hovEv=null; const matHi=new Map();
@@ -2350,7 +2363,7 @@ canvas.addEventListener('dblclick',ev=>{
 
 /* ---------- Simulacao hidraulica (registros abertos/fechados, pressao e velocidade) ---------- */
 var simLigada=false;
-const sim={on:false,modo:'valv',cfg:{entradas:[],consumos:[]},semAuto:false,pontos:null,res:null,vis:'pressao',anim:true,arrows:true,labV:true,labP:true,fase:0,transp:true,spd:1,labels:[],part:null,setas:null,marc:null,tm:0,t0:0,painelPend:false};
+const sim={edIdx:null,on:false,modo:'valv',cfg:{entradas:[],consumos:[]},semAuto:false,pontos:null,res:null,vis:'pressao',anim:true,arrows:true,labV:true,labP:true,fase:0,transp:true,spd:1,labels:[],part:null,setas:null,marc:null,tm:0,t0:0,painelPend:false};
 const C_HW={PVC:150,PVCO:150,PEAD:150,DEFoFo:130,Aluminio:120};
 const VALV=['REGISTRO','BORBOLETA'];
 const RAMPA={
@@ -2551,6 +2564,7 @@ function simResolver(){
     }
     S=ggaSistema(g,{fixed,dem,removed,closed,spec});
     if(S.falha){res.alertas.push('Falha no cálculo da rede ('+S.falha+'): verifique se há trechos desligados.');return res}
+    if(Object.values(S.head).some(h=>!isFinite(h))){res.msgs.push('O cálculo não convergiu (valores inválidos). Confira as entradas: duas entradas com cargas muito diferentes ligadas quase no mesmo ponto, ou diâmetros muito pequenos para a vazão.');return res}
     let mudou=false;
     // valvulas de retencao com fluxo contrario
     for(const [ed,q] of S.Qed){ if(ed.tipo==='RETENCAO'&&q<-FLUXO_MIN&&!closed.has(ed)){closed.add(ed);mudou=true} }
@@ -2613,7 +2627,7 @@ function simResolver(){
   let qTot=0;
   for(const x of ent){
     const qs=(S.netOut[x.n]||0)*1000, q=Math.max(0,qs), pr=head[x.n]!==undefined?head[x.n]-zm(x.n):x.H;
-    const r={e:x.orig,f:x.f,n:x.n,q,H:pr,pump:x.pump,rsv:x.rsv,rsvD:x.rsvD};
+    const r={e:x.orig,f:x.f,n:x.n,q,qs,off:!!x.off,H:pr,pump:x.pump,rsv:x.rsv,rsvD:x.rsvD};
     if(x.f.cota!=null&&x.f.cota!==''&&!isNaN(+x.f.cota)) r.cp=+x.f.cota+pr;
     if(x.rsvD) r.autonomiaH=q>1e-6?x.rsvD.volArm/(q*3.6):null;
     const qmax=num(x.f.qmax); if(qmax!=null&&qmax>0&&q>qmax+1e-6) res.alertas.push(`A demanda (${n1(q)} L/s) passa da vazão disponível na entrada em #${x.n.split(':')[0]} (${n1(qmax)} L/s).`);
@@ -2882,7 +2896,9 @@ function simClique(ev){
   if(sim.modo==='fonte'){
     if($('sTipo').value==='rsv'){msg('Para reservatório do mapa use o botão "Adicionar este reservatório como entrada". Escolha outro tipo para marcar um ponto.','warn');return true}
     const nova=Object.assign({node:k},simLeFonte());
-    const i=sim.cfg.entradas.findIndex(x=>g.canon[x.node]===kk); if(i>=0) sim.cfg.entradas[i]=nova; else sim.cfg.entradas.push(nova);
+    const i=sim.edIdx!=null&&sim.cfg.entradas[sim.edIdx]?sim.edIdx:sim.cfg.entradas.findIndex(x=>g.canon[x.node]===kk);
+    if(i>=0) sim.cfg.entradas[i]=nova; else sim.cfg.entradas.push(nova);
+    if(sim.edIdx!=null) simEdFim();
     sim.semAuto=false; msg('Entrada marcada em #'+k.replace(':',' / ')+'. (Esc para terminar)','ok');
   } else if(sim.modo==='cons'){
     const qs=$('sQ').value, ps=$('sP').value;
@@ -2917,6 +2933,26 @@ function simLeFonte(){
   if(t==='ext'){const ct=$('sCext').value; return {tipo:'ext',nivel:Math.max(0,+$('sPext').value||0),cota:ct===''?null:+ct,qmax}}
   return {tipo:t,nivel:+$('sNivel').value||0,h0:+$('sH0').value||0,hn:+$('sHn').value||0,qn:+$('sQn').value||1,qmax};
 }
+// resumo de cada entrada (vale principalmente com varias entradas): vazao, parcela do total, pressao e situacao
+function simEntradaInfo(r,varias,qTot){
+  const pr=` · pressão ${n1(r.H)} mca`+(r.cp!=null?` · cota piezométrica ${n1(r.cp)} m`:'');
+  if(r.off) return `<span class="al">desligada no cálculo (outra entrada tem carga maior; a retenção da bomba fecha)</span>`;
+  if(r.qs<-1e-6) return `<span class="al">↓ RECEBE ${n2(-r.qs)} L/s</span> de outra entrada (carga menor)${pr}`;
+  const pc=varias&&qTot>1e-9?` (${n1(r.q/qTot*100)}% do total)`:'';
+  let t=r.q<1e-6?`não fornece (as outras entradas têm carga maior ou não há demanda ligada a ela)${pr}`:`→ fornece <b>${n2(r.q)} L/s</b>${pc}${pr}`;
+  if(r.autonomiaH!=null) t+=` · esvazia em ${r.autonomiaH>=1?n1(r.autonomiaH)+' h':n1(r.autonomiaH*60)+' min'}`;
+  return t;
+}
+function simEdUi(){
+  const on=sim.edIdx!=null&&!!sim.cfg.entradas[sim.edIdx];
+  $('sEdTit').textContent=on?`Editar entrada ${sim.edIdx+1}`:'Nova entrada'; $('sEdFim').classList.toggle('hide',!on); $('sEdAviso').classList.toggle('hide',!on);
+}
+function simEdFim(){sim.edIdx=null;simEdUi()}
+// editando uma entrada existente: cada campo do formulario atualiza a entrada na hora (mantem o ponto marcado)
+function simEdAplica(){
+  const x=sim.edIdx!=null&&sim.cfg.entradas[sim.edIdx]; if(!x||x.tipo==='rsv'||$('sTipo').value==='rsv') return;
+  sim.cfg.entradas[sim.edIdx]=Object.assign({node:x.node},simLeFonte()); aoMudar(); simAtualizaJa();
+}
 function simMostraTipo(){
   const t=$('sTipo').value;
   $('sRsvBox').classList.toggle('hide',t!=='rsv'); $('sRsv').classList.toggle('hide',t!=='res'); $('sExt').classList.toggle('hide',t!=='ext');
@@ -2949,6 +2985,7 @@ function simCarrega(d){
   const ent=d&&Array.isArray(d.entradas)?d.entradas:(d&&d.fonte?[d.fonte]:[]);
   sim.cfg={entradas:ent,consumos:d&&Array.isArray(d.consumos)?d.consumos:[]}; sim.semAuto=false;
   if(d&&d.vis){sim.vis=d.vis;$('sVis').value=d.vis}
+  sim.edIdx=null; simEdUi();
   simPoeFonteNoPainel(ent[0]||null);
   if(sim.on) simAgenda();
 }
@@ -2965,8 +3002,8 @@ function simPainel(){
     const r=R&&R.ok&&R.entradas.find(y=>y.e===x);
     const d=x.tipo==='rsv'?`Reservatório #${x.id}`:x.tipo==='bomba'?`Bomba em ${nomeNo(x.node)} (${n1(x.h0)}→${n1(x.hn)} mca a ${n1(x.qn)} L/s)`:x.tipo==='ext'?`Rede existente em ${nomeNo(x.node)}: ${n1(x.nivel)} mca${x.cota!=null?` (cota ${n1(+x.cota)} m)`:''}`:`Ponto ${nomeNo(x.node)}: ${n1(x.nivel)} m de coluna d'água`;
     const ok=x.tipo==='rsv'?!!byId(+x.id):!!byId(+String(x.node).split(':')[0]);
-    return `<div class="li" style="flex-wrap:wrap"><span>${ok?'':'<span class="al">(não existe mais) </span>'}${d}</span><span>${x.tipo==='rsv'?'':`<button data-act="edE" data-i="${i}" title="Carregar no formulário para editar">Editar</button> `}<button data-act="delE" data-i="${i}" title="Remover">×</button></span>
-      <span style="flex-basis:100%" class="mut">${r?`→ fornece <b>${n2(r.q)} L/s</b> · pressão ${n1(r.H)} mca${r.autonomiaH!=null?` · esvazia em ${r.autonomiaH>=1?n1(r.autonomiaH)+' h':n1(r.autonomiaH*60)+' min'}`:''}`:''}</span></div>`}).join('')||'<span class="al">Nenhuma entrada definida.</span>';
+    return `<div class="li" style="flex-wrap:wrap${sim.edIdx===i?';background:rgba(42,157,244,.12);border-radius:4px':''}"><span>${sim.edIdx===i?'✎ ':''}${ok?'':'<span class="al">(não existe mais) </span>'}${d}</span><span>${x.tipo==='rsv'?'':`<button data-act="edE" data-i="${i}" title="Carregar no formulário para editar">Editar</button> `}<button data-act="delE" data-i="${i}" title="Remover">×</button></span>
+      <span style="flex-basis:100%" class="mut">${r?simEntradaInfo(r,c.entradas.length>1,R.qTotal):''}</span></div>`}).join('')||'<span class="al">Nenhuma entrada definida.</span>';
   // dados do reservatorio escolhido no formulario
   const er=$('sTipo').value==='rsv'?byId(+$('sRsvSel').value):null;
   if(er){
@@ -2995,6 +3032,7 @@ function simPainel(){
   if(!R||!R.ok) h=(R?R.msgs:['Defina a entrada.']).map(m=>`<div class="al">${m}</div>`).join('')+(R&&R.alertas?R.alertas.map(a=>`<div class="al">⚠ ${a}</div>`).join(''):'');
   else{
     h+=`<div>Vazão total fornecida: <b>${n2(R.qTotal)} L/s</b> · ${R.entradas.length} entrada(s)</div>`;
+    if(R.entradas.length>1){const rec=R.entradas.reduce((x,y)=>x+Math.max(0,-y.qs),0), cons=R.saidas.reduce((x,y)=>x+(y.q||0),0); h+=`<div class="mut">Consumido nas saídas: ${n2(cons)} L/s${rec>1e-6?` · reenviado entre entradas: ${n2(rec)} L/s`:''} · ${R.entradas.filter(y=>y.q>1e-6).length} de ${R.entradas.length} entradas fornecem</div>`}
     for(const x of R.entradas) if(x.cp!=null) h+=`<div class="mut">Cota piezométrica na entrada #${x.n.split(':')[0]}: <b>${n1(x.cp)} m</b></div>`;
     h+=`<div>Pressão na rede: <b>${n1(R.pMin)}</b> a <b>${n1(R.pMax)}</b> mca</div>`;
     h+=`<div>Velocidade máxima: <b>${n2(R.vMax)} m/s</b></div>`;
@@ -3185,7 +3223,9 @@ function simLiga(on){
   };
   $('sEsvPausa').onclick=()=>{sim.esv.rodando=false};
   $('sEsvRein').onclick=()=>{const E=sim.esv; E.rodando=false; E.t=0; simEsvAplica(null); simAtualizaJa()};
-  $('sTipo').onchange=()=>{simMostraTipo();simPainel()};
+  $('sTipo').onchange=()=>{simMostraTipo();simEdAplica();simPainel()};
+  for(const id of ['sNivel','sPext','sCext','sH0','sHn','sQn','sQmax']) $(id).addEventListener('change',simEdAplica);
+  $('sEdFim').onclick=simEdFim;
   $('sRsvSel').onchange=()=>simPainel();
   $('sAddRsv').onclick=()=>{
     const id=+$('sRsvSel').value; if(!id||!byId(id)){msg('Não há reservatório no mapa. Use o botão Reservatório na barra.','warn');return}
@@ -3195,8 +3235,8 @@ function simLiga(on){
   P.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-act]'); if(!b) return;
     if(b.dataset.act==='tog'){const e=byId(+b.dataset.id); if(e) simAlterna(e)}
-    else if(b.dataset.act==='delE'){sim.cfg.entradas.splice(+b.dataset.i,1); if(!sim.cfg.entradas.length) sim.semAuto=true; aoMudar(); simAtualizaJa()}
-    else if(b.dataset.act==='edE'){const x=sim.cfg.entradas.splice(+b.dataset.i,1)[0]; if(x){simPoeFonteNoPainel(x); msg('Entrada carregada no formulário: ajuste e marque o ponto de novo.','eco')} aoMudar(); simAtualizaJa()}
+    else if(b.dataset.act==='delE'){sim.cfg.entradas.splice(+b.dataset.i,1); simEdFim(); if(!sim.cfg.entradas.length) sim.semAuto=true; aoMudar(); simAtualizaJa()}
+    else if(b.dataset.act==='edE'){const i=+b.dataset.i, x=sim.cfg.entradas[i]; if(x){sim.edIdx=i; simPoeFonteNoPainel(x); simEdUi(); msg('Editando a entrada: as mudanças valem na hora (Concluir edição para sair).','eco'); simPainel()}}
     else if(b.dataset.act==='delc'){sim.cfg.consumos=sim.cfg.consumos.filter(c=>c.node!==b.dataset.k);aoMudar();simAtualizaJa()}
   });
   P.addEventListener('change',ev=>{
