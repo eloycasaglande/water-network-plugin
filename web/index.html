@@ -14,6 +14,8 @@ body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Robo
 #bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 #bar b{margin-right:8px}
 #bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+#bar button{white-space:nowrap}
+#bar .ddb[aria-expanded=true]{background:var(--bg)}
 button{padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 button:hover{filter:brightness(.95)}
 button:disabled{opacity:.45;cursor:default;filter:none}
@@ -32,6 +34,40 @@ button.tog.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)
 #pImg input[type=range]{width:100%}
 #pImg .btns{margin-top:8px}#pImg .btns button{padding:3px 8px;font-size:12px}
 #pImg label.ck{display:flex;gap:6px;align-items:center;margin:6px 0 0}
+#pSim{position:absolute;right:10px;top:10px;z-index:5;width:340px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-height:calc(100% - 52px);overflow:auto}
+#pSim .ph{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
+#pSim .ph button{padding:0 8px;line-height:22px}
+#pSim .sec{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+#pSim .sec>b{display:block;margin-bottom:2px}
+#pSim details.sec>summary{cursor:pointer;font-weight:700;padding:3px 0;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+#pSim details.sec>summary::-webkit-details-marker{display:none}
+#pSim details.sec>summary::before{content:'▸';display:inline-block;width:10px;transition:transform .12s;color:var(--mut)}
+#pSim details.sec[open]>summary::before{transform:rotate(90deg)}
+#pSim details.sec>summary .bd{margin-left:auto;font-weight:400;font-size:11px;color:var(--mut)}
+#pSim .ph{position:sticky;top:-6px;background:var(--panel);z-index:3;padding:6px 0 2px}
+#pSim #sStat{position:sticky;top:26px;background:var(--panel);z-index:3;padding:2px 0 4px;font-size:11px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap}
+#pSim #sStat .chip{background:rgba(127,127,127,.14);border-radius:10px;padding:1px 7px;white-space:nowrap}
+#pSim #sStat .chip.w{background:rgba(214,40,40,.16);color:var(--warn)}
+#pSim label{display:block}
+#pSim .tools{display:flex;gap:4px;margin:2px 0 0}
+#pSim button{padding:3px 8px;font-size:12px}
+#pSim input[type=number],#pSim select{padding:3px 6px}
+#pSim .g2{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+#pSim .li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dotted var(--line)}
+#pSim .li button{padding:0 7px}
+#pSim .li .vf{background:#d62828;border-color:#d62828;color:#fff}
+#pSim .li .va{background:#1f9d55;border-color:#1f9d55;color:#fff}
+#pSim .mut{color:var(--mut)}
+#pSim .al{color:var(--warn);margin:2px 0}
+#pSim .okk{color:var(--ok);margin:2px 0}
+#pSim .lg{display:flex;align-items:center;gap:6px;margin:1px 0}
+#pSim .lg i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.25)}
+#simLab{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.sl{position:absolute;left:0;top:0;font:600 11px system-ui,sans-serif;padding:1px 7px;border-radius:10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;color:var(--ink)}
+.sl.f{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
+.sl.c{background:#fff3df;color:#6b3a00;border-color:#f4a020}
+.sl.va{background:#1f9d55;color:#fff;border-color:#1f9d55}
+.sl.vf{background:#d62828;color:#fff;border-color:#d62828}
 #selrect{position:absolute;border:2px dashed var(--acc);background:rgba(31,111,178,.15);pointer-events:none}
 .hide{display:none!important}
 .dd{position:relative}
@@ -48,6 +84,11 @@ button.tog.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)
 #chips button{padding:2px 8px;font:12px system-ui}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);max-width:880px;width:94vw;max-height:88vh;padding:14px}
 dialog#dlgPeca{max-width:720px}
+dialog#dlgEd{max-width:460px;min-width:340px}
+.edg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.edg label{display:flex;flex-direction:column;font-size:12px;gap:2px}
+.edg label.ck{flex-direction:row;align-items:center;gap:6px}
+.edg .sub{grid-column:1/3;font-weight:700;margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
 dialog#dlgGuia{max-width:640px}
 .passo{display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .passo .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
@@ -93,22 +134,31 @@ h3{margin:10px 0 0;font-size:14px}
   <button id="guia" class="pri" title="Passo a passo bem fácil para começar">Guia rápido</button>
   <button class="pri" data-cmd="REDE">Rede</button>
   <button data-cmd="CONTINUAR">Continuar</button>
-  <button data-cmd="QUANT">Quantitativo</button>
-  <div class="dd" id="ddImp">
-    <button id="btImp" aria-haspopup="true" aria-expanded="false">Imprimir ▾</button>
-    <div class="ddm hide" id="mnImp">
-      <button data-cmd="IMPRIMIR">Impressão colorida</button>
-      <button data-cmd="IMPRIMIRPB" title="Tons de cinza bem separados e contorno, para impressora preto e branco">Impressão P&amp;B</button>
-    </div>
-  </div>
+  <button data-cmd="RESERVATORIO" title="Insere um reservatório no mapa (volume, altura, nível, saída com snap para a tubulação)">Reservatório</button>
+  <button data-cmd="EDITAR" title="Edita o elemento selecionado (ou duplo clique no elemento): medidas, DN, extremidades, reservatório, posição — a rede ligada depois acompanha">Editar</button>
+  <button class="tog" id="btSim" data-cmd="SIMULAR" title="Simulação hidráulica: entradas, saídas, registros, pressão, velocidade e esvaziamento do reservatório">Simular fluxo</button>
   <span class="sep"></span>
   <button data-cmd="DESFAZER" id="btUndo" title="Desfaz a última alteração (Ctrl+Z)">↶ Desfazer</button>
   <button data-cmd="REFAZER" id="btRedo" title="Refaz o que foi desfeito (Ctrl+Y)">↷ Refazer</button>
   <button data-cmd="APAGAR" title="Apaga o que está selecionado (tecla Delete)">Apagar</button>
-  <button data-cmd="LIMPAR">Limpar</button>
+  <button data-cmd="LIMPAR" title="Apaga tudo (dá para desfazer)">Limpar</button>
+  <span class="sep"></span>
   <button class="pri" data-cmd="SALVAR" title="Salva o projeto num arquivo no seu computador">Salvar</button>
-  <button data-cmd="ABRIR" title="Abre um projeto salvo no seu computador">Abrir</button>
-  <button data-cmd="IMAGEM" title="Coloca uma imagem ou PDF (planta do projeto) sob a rede para você desenhar por cima">Imagem/PDF</button>
+  <div class="dd"><button class="ddb" aria-haspopup="true" aria-expanded="false" title="Abrir um projeto ou colocar uma planta de fundo">Abrir ▾</button>
+    <div class="ddm hide">
+      <button data-cmd="ABRIR" title="Abre um projeto (.json) salvo no seu computador">Abrir projeto…</button>
+      <button data-cmd="IMAGEM" title="Coloca uma imagem ou PDF (planta) sob a rede, para desenhar por cima; dá para calibrar a escala">Inserir planta de fundo (imagem/PDF)…</button>
+    </div>
+  </div>
+  <div class="dd"><button class="ddb" aria-haspopup="true" aria-expanded="false" title="Quantitativo, impressão e arquivos para CAD/imagem">Exportar ▾</button>
+    <div class="ddm hide">
+      <button data-cmd="QUANT" title="Lista de materiais, com CSV para baixar">Quantitativo (lista de materiais)</button>
+      <button data-cmd="IMPRIMIR">Imprimir colorido</button>
+      <button data-cmd="IMPRIMIRPB" title="Tons de cinza bem separados e contorno, para impressora preto e branco">Imprimir preto e branco</button>
+      <button data-cmd="DXF" title="Eixos da rede em DXF (metros), para abrir no ZWCAD/AutoCAD">Arquivo DXF (CAD)</button>
+      <button data-cmd="PNG" title="Imagem da tela atual">Imagem PNG da tela</button>
+    </div>
+  </div>
   <span class="sep"></span>
   <button data-cmd="VISTA">Iso</button>
   <button data-cmd="PLANTA">Planta</button>
@@ -127,6 +177,68 @@ h3{margin:10px 0 0;font-size:14px}
   <div id="tip" class="hide"></div>
   <div id="hov" class="hide"></div>
   <div id="selrect" class="hide"></div>
+  <div id="simLab"></div>
+  <div id="pSim" class="hide">
+    <div class="ph"><b>Simulação hidráulica</b><button id="sFechar" title="Sair da simulação">×</button></div>
+    <div id="sStat"></div>
+     <div class="tools"><button id="sTudoAb" title="Expandir todas as seções">Expandir tudo</button><button id="sTudoFe" title="Recolher todas as seções">Recolher tudo</button></div>
+     <div class="mut" style="margin-top:4px">Marque a <b>entrada</b> e as <b>saídas</b>; clique num <b>registro</b> na rede para abrir/fechar. Esc volta a esse modo.</div>
+    <div class="sec"><b>1. Entradas (onde a água entra)</b>
+      <div class="mut">Só dá para marcar numa <b>ponta livre</b>. No meio da rede é preciso uma peça de derivação (Tê, Y ou colar de tomada).</div>
+      <div id="sListaE"></div>
+      <div class="mut" style="margin-top:6px"><b>Nova entrada</b></div>
+      <select id="sTipo"><option value="rsv">Reservatório do mapa</option><option value="res">Ponto com nível d'água / pressão</option><option value="ext">Vem de outra rede (pressão conhecida)</option><option value="bomba">Bomba (curva simples)</option></select>
+      <div id="sRsvBox"><label>Reservatório<select id="sRsvSel"></select></label>
+        <label>Nível atual da água (m)<input type="number" id="sRsvNivel" step="0.1" min="0"></label>
+        <label>Reabastecimento (vazão que entra no reservatório, L/s)<input type="number" id="sRsvQin" step="0.5" min="0" placeholder="0 = sem reabastecimento"></label>
+        <div class="btns"><button id="sRsvEd" title="Editar volume, altura, saída, posição… sem apagar">Editar este reservatório…</button></div>
+        <div id="sRsvInfo" class="mut"></div></div>
+      <div id="sRsv" class="g2 hide"><label>Nível da água acima do ponto (m) = pressão estática (mca)<input type="number" id="sNivel" value="20" step="0.5"></label></div>
+      <div id="sExt" class="g2 hide">
+        <label>Pressão disponível no ponto (mca)<input type="number" id="sPext" value="25" step="1" min="0"></label>
+        <label>Cota do ponto (m) — opcional<input type="number" id="sCext" placeholder="ex.: 742" step="0.5"></label>
+        <div class="mut" style="grid-column:1/3">Use quando a água já chega de uma rede existente: informe só a pressão (e a cota, se quiser a cota piezométrica). Não precisa desenhar o que vem antes.</div>
+      </div>
+      <div id="sBmb" class="g2 hide">
+        <label>H com vazão zero (mca)<input type="number" id="sH0" value="60" step="1"></label>
+        <label>H nominal (mca)<input type="number" id="sHn" value="50" step="1"></label>
+        <label>Vazão nominal (L/s)<input type="number" id="sQn" value="10" step="0.5"></label>
+      </div>
+      <div class="g2"><label>Vazão disponível (L/s) — opcional<input type="number" id="sQmax" placeholder="sem limite" min="0" step="0.5"></label></div>
+      <div class="btns" style="margin-top:6px" id="sFonteBtn"><button id="sFonte" class="tog">Marcar entrada na rede</button></div>
+      <div class="btns hide" style="margin-top:6px" id="sRsvBtn"><button id="sAddRsv">Adicionar este reservatório como entrada</button></div>
+    </div>
+    <div class="sec"><b>2. Saídas (onde a água sai)</b>
+      <div class="g2"><label>Vazão (L/s) — opcional<input type="number" id="sQ" value="2" min="0" step="0.5" placeholder="calcular"></label><label>Pressão (mca) — opcional<input type="number" id="sP" min="0" step="1" placeholder="—"></label></div>
+      <div class="mut">Só vazão: consumo fixo. Só pressão: a vazão é calculada para manter essa pressão na saída (0 = descarga livre). Os dois: vazão fixa e a pressão vira o mínimo exigido (gera alerta).</div>
+      <div class="btns" style="margin-top:6px"><button id="sCons" class="tog">Marcar saída na rede</button></div>
+      <div id="sListaC"></div>
+    </div>
+    <div class="sec"><b>3. Registros e válvulas</b>
+      <div id="sListaV"></div>
+      <div class="btns" style="margin-top:4px"><button id="sAbrirTodos">Abrir todos</button></div>
+    </div>
+    <div class="sec"><b>4. Esvaziamento do reservatório</b>
+      <div class="mut">Simula o nível baixando com a vazão que sai (que diminui junto com a pressão). Abaixo da altura da saída nada sai: o reservatório "esvazia" ao chegar nela.</div>
+      <div class="btns"><button id="sEsvIni" class="pri">▶ Simular esvaziamento</button><button id="sEsvPausa">⏸ Pausar</button><button id="sEsvRein">⏹ Reiniciar</button></div>
+      <label>Velocidade do tempo<select id="sEsvVel"><option value="auto">Automática (dura ~30 s)</option><option value="1">1× (tempo real)</option><option value="10">10×</option><option value="60">60× (1 min/s)</option><option value="600">600× (10 min/s)</option><option value="3600">3600× (1 h/s)</option></select></label>
+      <div id="sEsvInfo" style="margin-top:4px"></div>
+    </div>
+    <div class="sec"><b>Visualização</b>
+      <select id="sVis"><option value="pressao">Cor por pressão</option><option value="velocidade">Cor por velocidade</option><option value="agua">Com água / sem água</option></select>
+      <label class="ck" style="display:flex;gap:6px;align-items:center;margin:6px 0 0"><input type="checkbox" id="sAnim" checked> Animar o fluxo da água</label>
+      <label class="ck" style="display:flex;gap:6px;align-items:center;margin:4px 0 0"><input type="checkbox" id="sArr" checked> Setas de sentido do fluxo</label>
+      <label class="ck" style="display:flex;gap:6px;align-items:center;margin:4px 0 0"><input type="checkbox" id="sLabP" checked> Etiquetas de entrada, saídas e pressão</label>
+      <label class="ck" style="display:flex;gap:6px;align-items:center;margin:4px 0 0"><input type="checkbox" id="sLabV" checked> Etiquetas dos registros (aberto/fechado)</label>
+      <label class="ck" style="display:flex;gap:6px;align-items:center;margin:4px 0 0"><input type="checkbox" id="sTransp" checked> Tubos transparentes (ver a água por dentro)</label>
+      <label>Velocidade da animação<input type="range" id="sSpd" min="0.2" max="4" step="0.1" value="1" style="width:100%"></label>
+      <div id="sLeg" style="margin-top:4px"></div>
+    </div>
+    <div class="sec"><b>Resultados</b>
+      <div id="sResumo"></div>
+      <div class="btns"><button id="sCsv">Baixar relatório (CSV)</button></div>
+    </div>
+  </div>
   <div id="pImg" class="hide">
     <div class="ph"><b>Imagem de fundo</b><button id="piMin" title="Recolher/expandir">–</button></div>
     <div id="piCorpo">
@@ -176,7 +288,10 @@ h3{margin:10px 0 0;font-size:14px}
   <div class="passo"><div class="n">8</div><div class="t">Errou? Clique em <b>Desfazer</b>. Terminou? Aperte <span class="tecla">Enter</span> sem escrever nada.<small>O <span class="tecla">Esc</span> cancela o que você estava fazendo.</small></div></div>
   <div class="passo"><div class="n">9</div><div class="t">Para olhar de outro jeito: segure o <b>botão direito</b> do mouse e arraste para girar. Gire a <b>rodinha</b> para chegar perto ou longe.<small>Os botões <b>Iso</b>, <b>Planta</b> e <b>Frente</b> mudam de lado de uma vez. <b>Zoom ext.</b> mostra tudo.</small></div></div>
   <div class="passo"><div class="n">10</div><div class="t">Quer saber o que é uma peça? Passe o mouse em cima dela e espere.<small>Aparece uma caixinha com o nome e o tamanho.</small></div></div>
-  <div class="passo"><div class="n">11</div><div class="t">Para guardar seu trabalho, clique em <b>Salvar</b> (gera um arquivo no seu computador; para continuar depois, clique em <b>Abrir</b>). Para pôr no papel, clique em <b>Imprimir</b> e escolha a opção.<small>Impressora só preto e branco? Escolha <b>Impressão P&amp;B</b>. Para a lista de materiais, use <b>Quantitativo</b>.</small></div></div>
+  <div class="passo"><div class="n">11</div><div class="t">Errou uma medida? Clique no elemento (ou dê <b>duplo clique</b>) e use <b>Editar</b>.<small>Dá para mudar tamanho, DN, extremidades e o reservatório sem apagar nada: o que foi ligado depois acompanha.</small></div></div>
+  <div class="passo"><div class="n">12</div><div class="t">Quer uma caixa d'água? Clique em <b>Reservatório</b> e responda (volume, altura, nível, onde fica a saída). Depois use <b>Rede</b> e clique na saída dele: o cano gruda sozinho.<small>Em tubos, entrada e saída de água só ficam em <b>pontas livres</b>. No meio da rede, use um Tê, Y ou colar de tomada (Tê de sela).</small></div></div>
+  <div class="passo"><div class="n">13</div><div class="t">Quer ver a água correndo? Clique em <b>Simular fluxo</b>. Marque a <b>entrada</b> (o reservatório já entra sozinho) e as <b>saídas</b>, com vazão e/ou pressão.<small>Clique num <b>registro</b> para abrir/fechar e veja a água parar. As cores mostram a pressão; as gotas mostram o sentido; a caixa "Simular esvaziamento" mostra o reservatório baixando e quanto tempo leva.</small></div></div>
+  <div class="passo"><div class="n">14</div><div class="t">Para guardar, clique em <b>Salvar</b> (gera um arquivo; para continuar depois, <b>Abrir ▾ → Abrir projeto</b>). Tem uma planta em imagem ou PDF? <b>Abrir ▾ → Inserir planta de fundo</b> e desenhe por cima.<small>Para a lista de materiais, impressão, arquivo CAD (DXF) ou foto da tela, use <b>Exportar ▾</b>. Impressora preto e branco? Escolha <b>Imprimir preto e branco</b>.</small></div></div>
 
   <h3 style="margin-top:14px">Treino de 1 minuto</h3>
   <div class="treino">Aperte <b>Rede</b> → <span class="tecla">Enter</span> → <span class="tecla">Enter</span> → digite <b>0,0,0</b> <span class="tecla">Enter</span> → digite <b>500</b> <span class="tecla">Enter</span> → <span class="tecla">Enter</span>.<br>Você acabou de desenhar um cano de 5 metros!</div>
@@ -199,6 +314,10 @@ h3{margin:10px 0 0;font-size:14px}
     <tr><td><b>LIMPAR</b></td><td>Apaga toda a rede (pede confirmação).</td></tr>
     <tr><td><b>IMAGEM</b> (Imagem/PDF)</td><td>Coloca uma imagem (PNG, JPG…) ou uma página de PDF sob a rede, para você desenhar por cima da planta do projeto. Aparece o painel <i>Imagem de fundo</i> para ajustar largura/altura, posição, rotação e <b>opacidade</b> (reduza para a tubulação se destacar). <b>Calibrar escala</b>: clique em 2 pontos de uma medida conhecida na planta e digite a distância real. Clique na imagem para selecioná-la (borda laranja) e arraste para mover; <b>Delete</b> ou o botão Excluir remove. A imagem é salva junto com o projeto (SALVAR) e impressa por baixo da rede.</td></tr>
     <tr><td><b>SALVAR</b> / <b>ABRIR</b></td><td><b>Salvar</b> grava o projeto num arquivo .json no seu computador (o navegador pode perguntar onde guardar) e <b>Abrir</b> carrega um arquivo salvo antes. A rede também é guardada automaticamente neste navegador a cada alteração e volta quando você reabre a página.</td></tr>
+    <tr><td><b>EDITAR</b> (Editar)</td><td>Edita o elemento selecionado (ou escolha clicando): DN, comprimento, ângulo, extremidades, dados do reservatório (volume, altura, nível, saída, reabastecimento) e a posição/material do início da rede. A rede ligada depois é refeita automaticamente; se não encaixar, a alteração é desfeita. Também: duplo clique no elemento.</td></tr>
+    <tr><td><b>RESERVATORIO</b> (Reservatório)</td><td>Insere um reservatório físico no mapa: forma (cilíndrico/retangular), <b>volume útil</b>, altura útil, <b>nível atual</b> da água, DN, altura da saída e lado da saída; o Z do ponto é a <b>cota da base</b>. Tem <b>entrada no topo</b> e <b>saída lateral</b> com flange. Para ligar a tubulação use <b>REDE</b> e clique na ponta da saída (com Snap F3 ligado a rede nasce ligada ao reservatório) ou <b>CONTINUAR</b>. Na simulação, o reservatório vira a fonte (carga = nível − altura da saída) e o painel mostra volume armazenado e autonomia.</td></tr>
+    <tr><td><b>SIMULAR</b> (Simular fluxo)</td><td>Abre o painel de simulação hidráulica. (1) <b>Entrada</b> (início do fluxo): um reservatório do mapa, um ponto com nível/pressão ou uma bomba, com vazão disponível opcional; (2) <b>Saídas</b>: clique nas pontas onde a água sai e informe vazão e/ou pressão (só pressão = a vazão é calculada; 0 mca = descarga livre); setas verde-água/laranja marcam entrada e saídas; (3) <b>clique nos registros</b> da rede para abrir/fechar — trechos sem água ficam cinza. O sistema calcula vazão, velocidade, perda de carga (Hazen-Williams + perdas localizadas) e pressão em cada ponto, pinta a rede por pressão/velocidade e anima o fluxo. A válvula de retenção bloqueia o fluxo contrário e a VRP limita a pressão a jusante.</td></tr>
+    <tr><td><b>DXF</b> / <b>PNG</b> (Exportar)</td><td><b>DXF</b> baixa os eixos da rede (um por tubo/peça, em metros, layers por DN) para abrir no ZWCAD/AutoCAD. <b>PNG</b> baixa a imagem da tela atual (com as cores da simulação, se ligada).</td></tr>
     <tr><td><b>EXPORTAR</b> / <b>IMPORTAR</b></td><td>Baixa a rede em um arquivo .json (para guardar ou enviar) e abre um arquivo .json.</td></tr>
     <tr><td><b>VISTA</b>, <b>PLANTA</b>, <b>FRENTE</b>, <b>ZOOM</b></td><td>Vista isométrica, vista de cima, vista de frente e enquadrar tudo.</td></tr>
   </table>
@@ -224,6 +343,9 @@ h3{margin:10px 0 0;font-size:14px}
   <div class="btns"><button class="pri" id="ajudaFechar">Fechar</button></div>
 </dialog>
 
+<dialog id="dlgEd"><div id="edHead" style="font-weight:700;margin-bottom:8px"></div><div id="edBody" class="edg"></div>
+  <div class="mut" id="edNota" style="margin-top:6px"></div>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button id="edCancela">Cancelar</button><button id="edOk" class="pri">Aplicar</button></div></dialog>
 <dialog id="dlgPeca">
   <div id="pcHead" style="font-weight:700;margin-bottom:8px"></div>
   <div class="pcgrid">
@@ -395,9 +517,17 @@ const imgGrp=new THREE.Group(); imgGrp.position.z=plano.position.z+0.1; scene.ad
 const imgs=[]; let imgAtual=null, imgSel=false, imgDrag=null, imgNext=1;
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
-function ajusta(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+let atividade=0, ultRender=0;
+function ajusta(){atividade=performance.now(); const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(ajusta).observe(view); ajusta();
-(function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop)})();
+for(const ev of ['pointermove','pointerdown','wheel','keydown','touchstart','resize']) addEventListener(ev,()=>{atividade=performance.now()},{passive:true});
+(function loop(){
+  const t=performance.now(); if(controls.update()) atividade=t;
+  if(simLigada) simFrame();
+  // com a tela parada (sem mouse, teclado nem animacao) redesenha so a ~4 quadros/s: poupa CPU/bateria
+  if(t-atividade<1500||(simLigada&&sim.anim&&sim.part)||t-ultRender>250){renderer.render(scene,camera);ultRender=t}
+  requestAnimationFrame(loop);
+})();
 
 /* ---------- Geometria (primitivas coaxiais ocas e solidos) ---------- */
 const V3=THREE.Vector3;
@@ -573,6 +703,7 @@ function construir(cmd,src){
     pIn:{p:p0.clone(),d:d.clone(),dn,end:'PONTA'},pOut:null,pBr:null,len:0,ang:null,nome:''};
   const g=new THREE.Group(); e.grupo=g;
   const r=rExt(dn), ri=rInt(dn);
+  if(fam==='RESERVATORIO') return construirReservatorio(cmd,src,e,g);
 
   if(fam==='TUBO'){
     const L=cmd.len, c=src.mat==='Aluminio'?COR.aluminio:COR.tubo, S=Sx(g,c);
@@ -598,6 +729,7 @@ function construir(cmd,src){
     Fim(S,new Quadro(p0,d),0,+1,ein,dn);
     Fim(S,new Quadro(saida,d1),0,-1,eout,dn);
     e.eIn=ein;e.eOut=eout;e.ang=cmd.ang;e.len=lenIn+lenOut+rc*rad;
+    {const pts=[p0.clone()]; if(lenIn>0) pts.push(inicio.clone()); const ns=Math.max(6,Math.round(cmd.ang/6)); for(let i=0;i<=ns;i++) pts.push(arc.getPoint(i/ns)); pts.push(saida.clone()); e.eixo=pts}
     e.nome=nomeDaPeca(fam,'',ein);
     e.pOut={p:saida,d:d1,dn,end:eout};
     e.pIn.end=ein;
@@ -995,14 +1127,14 @@ inp.addEventListener('keydown',e=>{
   if(e.key==='Enter'){
     e.preventDefault(); const t=inp.value; inp.value='';
     if(pend) resolveTexto(t); else if(!ocupado) executarTexto(t);
-  } else if(e.key==='Escape'){if(pend)cancela();else limpaSel()}
+  } else if(e.key==='Escape'){if(pend)cancela();else if(sim.on&&sim.modo!=='valv')simModo('valv');else limpaSel()}
   else if(e.key==='Delete'&&!pend&&!ocupado&&!inp.value){e.preventDefault();apagarSel()}
   else if(e.key==='z'&&e.ctrlKey&&pend&&(pend.o.kw||[]).includes('Desfazer')){e.preventDefault();resolveTexto('Desfazer')}
   else if(!pend&&!ocupado&&e.ctrlKey&&!inp.value&&teclaHist(e)){e.preventDefault()}
 });
 addEventListener('keydown',e=>{
-  if(e.target===inp||e.target.closest('dialog')||e.target.closest('#pImg')) return;
-  if(e.key==='Escape'){if(pend)cancela();else limpaSel()}
+  if(e.target===inp||e.target.closest('dialog')||e.target.closest('#pImg')||e.target.closest('#pSim')) return;
+  if(e.key==='Escape'){if(pend)cancela();else if(sim.on&&sim.modo!=='valv')simModo('valv');else limpaSel()}
   else if(e.key==='Delete'&&!pend&&!ocupado){e.preventDefault();apagarSel()}
   else if(e.key==='F8'){e.preventDefault();alterna('orto')}
   else if(e.key==='F3'){e.preventDefault();alterna('snap')}
@@ -1116,7 +1248,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerup',ev=>{
   if(!down) return; const d0=down, moved=Math.hypot(ev.clientX-down.x,ev.clientY-down.y)>4, bt=down.b; down=null;
   if(imgDrag){imgDrag=null;if(moved){mudouImg();return}}
-  if(!pend&&bt===0){$('selrect').classList.add('hide');if(moved)selecionaRect(d0,ev);else selecionaClique(ev);return}
+  if(!pend&&bt===0){$('selrect').classList.add('hide');if(moved)selecionaRect(d0,ev);else if(!(sim.on&&simClique(ev)))selecionaClique(ev);return}
   if(moved||!pend) return;
   const o=pend.o, b=canvas.getBoundingClientRect(), sx=ev.clientX-b.left, sy=ev.clientY-b.top;
   if(bt===2){msg((o.msg||'')+' ↵','eco');resolveTexto('');return} // botao direito = Enter
@@ -1150,7 +1282,7 @@ function pintaSel(e,on){
 function atualizaMat(o){
   if(!o.userData.m0) o.userData.m0=o.material;
   const b=o.userData.m0;
-  o.material=o.userData.sel?matSelH(b):(o.userData.hv?hiMat(b):b);
+  o.material=o.userData.sel?matSelH(b):(o.userData.hv?hiMat(b):(o.userData.simM||b));
 }
 function limpaSel(){for(const id of sel){const e=byId(id);if(e)pintaSel(e,false)}sel.clear();if(imgSel)selImg(null)}
 function alternaSel(e,soAdd){
@@ -1364,7 +1496,21 @@ async function cmdRede(){
   const dn=DNs[ix(rd.v)]; if(dn!==rd.v) msg(`DN ${rd.v} não é padrão; usando DN${dn}.`,'warn');
   const rp=await pedir({tipo:'ponto',msg:'Ponto inicial em cm (clique ou x,y,z):'});
   if(rp.t!=='pt') return;
+  const lig=portaRsvEm(rp.v);
+  if(lig){
+    const t=novoTrecho(lig.port.p,lig.port.dn,lig.el.mat);
+    t.atual={p:lig.port.p.clone(),d:lig.port.d.clone(),dn:lig.port.dn,end:lig.port.end}; t.fonte={id:lig.el.id,port:lig.key};
+    msg(`Rede ligada ao ${lig.el.nome} #${lig.el.id} (${lig.key==='In'?'entrada':'saída'}, DN${lig.port.dn}, ${lig.el.mat}).`,'ok');
+    await loopRede(t); return;
+  }
   await loopRede(novoTrecho(rp.v,dn,rm.v));
+}
+function portaRsvEm(p){
+  for(const el of rede){ if(el.fam!=='RESERVATORIO') continue;
+    if(el.pOut&&!usado(el.id,'Out')&&el.pOut.p.distanceTo(p)<1) return {el,key:'Out',port:el.pOut};
+    if(!usado(el.id,'In')&&el.pIn.p.distanceTo(p)<1) return {el,key:'In',port:{p:el.pIn.p,d:el.pIn.d.clone().negate(),dn:el.dn,end:'FLANGE'}};
+  }
+  return null;
 }
 async function cmdContinuar(){
   const re=await pedir({tipo:'el',msg:'Selecione o tubo ou peça onde continuar a rede:'});
@@ -1400,10 +1546,10 @@ function cmdRefazer(){
   if(!pilhaR.length){msg('Nada para refazer.','warn');return}
   pilhaU.push(ultimoSnap); restauraSnap(pilhaR.pop()); msg('Refeito.','ok');
 }
-function cmdLimpar(){if(!rede.length||confirm('Apagar toda a rede?')){limpar();msg('Rede apagada.','ok')}}
+function cmdLimpar(){if(!rede.length||confirm('Apagar toda a rede?')){limpar();simCarrega(null);msg('Rede apagada.','ok')}}
 
 const COMANDOS={
-  REDE:cmdRede, CONTINUAR:cmdContinuar, QUANT:cmdQuant, IMPRIMIR:cmdImprimir, IMPRIMIRPB:cmdImprimirPB,
+  EDITAR:cmdEditar, REDE:cmdRede, CONTINUAR:cmdContinuar, QUANT:cmdQuant, RESERVATORIO:cmdReservatorio, DXF:cmdDxf, PNG:cmdPng, SIMULAR:()=>simLiga(!sim.on), IMPRIMIR:cmdImprimir, IMPRIMIRPB:cmdImprimirPB,
   VISTA:()=>vista('iso'), PLANTA:()=>vista('planta'), FRENTE:()=>vista('frente'), ZOOM:()=>vista('fit'),
   DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, REFAZER:cmdRefazer, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
 };
@@ -1418,15 +1564,16 @@ function executarTexto(txt){
   let t=norm(txt.trim()).replace(/^agua_/,''); if(!t&&ultimoCmd){executar(ultimoCmd);return}
   if(!t) return;
   const nomes=Object.keys(COMANDOS), n=nomes.find(x=>norm(x)===t)||(nomes.filter(x=>norm(x).startsWith(t)).length===1?nomes.find(x=>norm(x).startsWith(t)):null);
-  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, QUANT, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, REFAZER, SALVAR, ABRIR, IMAGEM, EXPORTAR, IMPORTAR)','warn');
+  if(n) executar(n); else msg('Comando desconhecido: '+txt+'  (REDE, CONTINUAR, RESERVATORIO, QUANT, SIMULAR, IMPRIMIR, IMPRIMIRPB, VISTA, PLANTA, FRENTE, ZOOM, DESFAZER, REFAZER, SALVAR, ABRIR, IMAGEM, EXPORTAR, IMPORTAR)','warn');
 }
 // Com um comando em andamento (ex.: dentro da REDE), estes botoes continuam funcionando sem atrapalhar.
-const SEGUROS=['IMAGEM','QUANT','IMPRIMIR','IMPRIMIRPB','SALVAR','EXPORTAR','VISTA','PLANTA','FRENTE','ZOOM'];
-const mnImp=$('mnImp');
-$('btImp').onclick=ev=>{ev.stopPropagation();const a=mnImp.classList.toggle('hide');$('btImp').setAttribute('aria-expanded',String(!a))};
-addEventListener('click',()=>mnImp.classList.add('hide'));
+const SEGUROS=['DXF','PNG','IMAGEM','QUANT','IMPRIMIR','IMPRIMIRPB','SALVAR','EXPORTAR','VISTA','PLANTA','FRENTE','ZOOM'];
+const fechaMenus=()=>document.querySelectorAll('.ddm').forEach(m=>{m.classList.add('hide');const bt=m.previousElementSibling;if(bt)bt.setAttribute('aria-expanded','false')});
+document.querySelectorAll('.ddb').forEach(bt=>bt.onclick=ev=>{ev.stopPropagation();const m=bt.nextElementSibling, abre=m.classList.contains('hide');fechaMenus();if(abre){m.classList.remove('hide');bt.setAttribute('aria-expanded','true')}});
+addEventListener('click',fechaMenus);
+addEventListener('keydown',ev=>{if(ev.key==='Escape')fechaMenus()});
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{
-  const c=b.dataset.cmd; mnImp.classList.add('hide');
+  const c=b.dataset.cmd; fechaMenus();
   if(ocupado){
     if(SEGUROS.includes(c)){try{COMANDOS[c]()}catch(err){msg('Erro: '+err.message,'warn')}return}
     if(c==='DESFAZER'&&pend&&(pend.o.kw||[]).includes('Desfazer')){resolveTexto('Desfazer');return}
@@ -1857,7 +2004,7 @@ $('piVis').onclick=()=>{const r=imgAtual;if(!r)return;r.vis=!r.vis;aplicaImg(r);
 
 /* ---------- Salvar local / exportar ---------- */
 const CHAVE='redesagua.projeto', CHAVE_AUTO='redesagua.auto';
-const projetoJson=(comImg=true)=>JSON.stringify(Object.assign({app:'RedesAgua-Web',versao:3,unidade:'cm',salvo:new Date().toISOString(),cmds:rede.map(e=>e.cmd)},comImg&&imgs.length?{imagens:imgsDados()}:{}));
+const projetoJson=(comImg=true)=>JSON.stringify(Object.assign({app:'RedesAgua-Web',versao:3,unidade:'cm',salvo:new Date().toISOString(),cmds:rede.map(e=>e.cmd)},simDados(),comImg&&imgs.length?{imagens:imgsDados()}:{}));
 const hora=()=>new Date().toLocaleString('pt-BR');
 function carregarProjeto(texto){
   const j=JSON.parse(texto); if(j.app!=='RedesAgua-Web') throw new Error('arquivo inválido');
@@ -1865,6 +2012,7 @@ function carregarProjeto(texto){
   lote++;
   try{limpar(); for(const c of j.cmds) if(!adicionar(c)) throw new Error('falha ao reconstruir a rede')}
   finally{lote--; registraHist()}
+  simCarrega(j.sim);
   if(Array.isArray(j.imagens)) carregaImgsDados(j.imagens);
   enquadrar(VISTAS.iso);
   return j;
@@ -1915,7 +2063,7 @@ function restauraSnap(snap){
   ultimoSnap=snap; botoesHist(); aoMudar();
 }
 let tAuto=null;
-function aoMudar(){registraHist();clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson(false))}catch(err){}},400)}
+function aoMudar(){registraHist();if(simLigada){simEsvRecalc();simAgenda()}clearTimeout(tAuto);tAuto=setTimeout(()=>{try{localStorage.setItem(CHAVE_AUTO,projetoJson(false))}catch(err){}},400)}
 $('file').onchange=async ev=>{
   const f=ev.target.files[0]; if(!f) return;
   try{carregarProjeto(await f.text());msg(`Projeto aberto: ${f.name} (${rede.length} elemento(s)).`,'ok')}catch(err){msg('Não foi possível importar: '+err.message,'warn')}
@@ -1936,11 +2084,12 @@ function pinta(id,on){
   e.grupo.traverse(o=>{if(!o.isMesh)return;o.userData.hv=on;atualizaMat(o)});
 }
 function textoPeca(e){
+  if(e.fam==='RESERVATORIO') return rsvTexto(e).concat(simInfo(e));
   const dn=e.dn2?`DN${e.dn} × DN${e.dn2}`:`DN${e.dn}`;
   const ex=[`Entrada: ${END_NOME[e.eIn]}`];
   if(e.fam!=='TUBO'){ if(e.pOut) ex.push(`Saída: ${END_NOME[e.eOut]}`); else ex.push('Fim da rede'); if(e.pBr) ex.push(`Derivação: ${END_NOME[e.eBr]} DN${e.pBr.dn}`) }
   const comp=e.fam==='TUBO'?`Comprimento: ${fmt(e.len)} cm`:(e.ang?`Ângulo: ${e.ang}°`:`Comprimento: ${fmt(e.len)} cm`);
-  return [`#${e.id}  ${e.nome}`,`${dn} · ${e.mat}`,ex.join(' · '),comp];
+  return [`#${e.id}  ${e.nome}`,`${dn} · ${e.mat}`,ex.join(' · '),comp].concat(simInfo(e));
 }
 function esconderHover(){if(hovId!=null){pinta(hovId,false);hovId=null}hov.classList.add('hide')}
 function atualizaHover(){
@@ -1984,7 +2133,7 @@ function quantitativo(){
   for(const e of rede){
     if(e.pOut&&e.pOut.end==='FLANGE'&&!usado(e.id,'Out')) verif.push(`Flange sem par: saída de #${e.id} ${e.nome} (DN${e.pOut.dn}).`);
     if(e.pBr&&e.pBr.end==='FLANGE'&&!usado(e.id,'Br')) verif.push(`Flange sem par: derivação de #${e.id} ${e.nome} (DN${e.pBr.dn}).`);
-    if(!e.from&&e.eIn==='FLANGE'&&!usado(e.id,'In')) verif.push(`Flange sem par: entrada de #${e.id} ${e.nome} (DN${e.dn}).`);
+    if(!e.from&&e.fam!=='RESERVATORIO'&&e.eIn==='FLANGE'&&!usado(e.id,'In')) verif.push(`Flange sem par: entrada de #${e.id} ${e.nome} (DN${e.dn}).`);
   }
   const lin=[];
   for(const x of Object.values(tubos).sort((a,b)=>a.dn-b.dn)) lin.push(['Tubos',`Tubo ${x.mat} DN${x.dn}`,'m',(x.cm/100).toFixed(2).replace('.',',')]);
@@ -2028,6 +2177,1064 @@ function mostraQuant(){
   $('dlg').showModal();
 }
 
+/* ---------- Reservatorio (elemento fisico no mapa) ---------- */
+function rsvDadosCmd(c){
+  const vol=Math.max(0.1,+c.vol||50), h=Math.max(0.3,+c.h||4), nivel=Math.max(0,Math.min(h,c.nivel==null?h:+c.nivel));
+  const hs=Math.max(0,Math.min(h,c.hs==null?0.3:+c.hs)), area=vol/h, ret=c.forma==='RET';
+  const R=ret?0:Math.sqrt(area/Math.PI), lado=ret?Math.sqrt(area):0;
+  return {vol,h,nivel,hs,area,ret,R,lado,volArm:area*nivel,qin:Math.max(0,+c.qin||0),volUtil:area*Math.max(0,nivel-hs)};
+}
+// nivel usado na simulacao de esvaziamento (nao altera o projeto salvo)
+const NIVEL_SIM=new Map();
+const rsvDados=e=>Object.assign(rsvDadosCmd(NIVEL_SIM.has(e.id)?Object.assign({},e.cmd,{nivel:NIVEL_SIM.get(e.id)}):e.cmd),{zBase:(e.zBase||0)/100});
+function rsvTexto(e){
+  const d=rsvDados(e);
+  const dim=d.ret?`${n2(d.lado)} × ${n2(d.lado)} m`:`Ø ${n2(d.R*2)} m`;
+  return [`#${e.id}  ${e.nome}`,`${d.ret?'Retangular':'Cilíndrico'} · ${dim} · altura útil ${n2(d.h)} m`,
+    `Nível: ${n2(d.nivel)} m (${n1(d.nivel/d.h*100)}%) · armazenado ${n1(d.volArm)} m³`,
+    `Cota da base ${n2(d.zBase)} m · cota da água ${n2(d.zBase+d.nivel)} m`,
+    `Saída: DN${e.dn}, ${n2(d.hs)} m acima da base · Entrada: DN${e.dn} (topo)`];
+}
+function construirReservatorio(cmd,src,e,g){
+  const p0=src.p, dn=cmd.dn||src.dn||100, d=new V3(...(cmd.dirVec||[1,0,0])).normalize();
+  const D=rsvDadosCmd(cmd), H=D.h*100, hsC=D.hs*100, R=D.R*100, lado=D.lado*100;
+  const meia=D.ret?lado/2:R, t=Math.max(10,Math.min(30,meia*0.05));
+  const P=(x,y,z)=>new V3(p0.x+x,p0.y+y,p0.z+z);
+  const mkT=(k,cor,op)=>cache[k]||(cache[k]=tag(new THREE.MeshStandardMaterial({color:cor,roughness:.7,metalness:.05,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}),cor,'o'));
+  const mP=mkT('rsvP',0xcfd3d8,.3), mR=mkT('rsvR',0xaeb4bb,.55);
+  const Sp={g,c:0xcfd3d8,mo:mP,mi:mP,mr:mP}, Sr={g,c:0xaeb4bb,mo:mR,mi:mR,mr:mR}, Sf=Sx(g,0x8a9099);
+  const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1);
+  if(!D.ret){
+    maci(Sf,P(0,0,-t),P(0,0,0),R+t);
+    oco(Sp,P(0,0,0),P(0,0,H),R,R,R-t,R-t);
+    maci(Sr,P(0,0,H),P(0,0,H+t),R);
+  } else {
+    caixa(Sf,P(0,0,-t/2),X,Y,Z,lado+2*t,lado+2*t,t);
+    const w=lado/2;
+    caixa(Sp,P(w-t/2,0,H/2),X,Y,Z,t,lado,H); caixa(Sp,P(-w+t/2,0,H/2),X,Y,Z,t,lado,H);
+    caixa(Sp,P(0,w-t/2,H/2),X,Y,Z,lado,t,H); caixa(Sp,P(0,-w+t/2,H/2),X,Y,Z,lado,t,H);
+    caixa(Sr,P(0,0,H+t/2),X,Y,Z,lado,lado,t);
+  }
+  // escotilha de inspecao no teto
+  maci(Sf,P(meia*0.45*(-d.y),meia*0.45*d.x,H+t),P(meia*0.45*(-d.y),meia*0.45*d.x,H+t+10),Math.max(25,meia*0.12));
+  // agua (altura = nivel); pode ser atualizada sem refazer a peca
+  e.rsvAgua=()=>{
+    if(e.aguaMesh){g.remove(e.aguaMesh);e.aguaMesh.geometry.dispose();e.aguaMesh=null}
+    const nv=rsvDados(e).nivel*100; if(nv<0.5) return;
+    const m=cache.rsvA||(cache.rsvA=new THREE.MeshStandardMaterial({color:0x2a9df4,roughness:.15,metalness:0,transparent:true,opacity:.78}));
+    let mesh;
+    if(!D.ret){mesh=new THREE.Mesh(new THREE.CylinderGeometry(R-t-0.2,R-t-0.2,nv,48),m);mesh.rotation.x=Math.PI/2}
+    else mesh=new THREE.Mesh(new THREE.BoxGeometry(lado-2*t-0.4,lado-2*t-0.4,nv),m);
+    mesh.position.copy(P(0,0,nv/2)); g.add(mesh); e.aguaMesh=mesh;
+    mesh.traverse(o=>{if(o.isMesh)o.userData.m0=o.material});
+  };
+  e.rsvAgua();
+  // saida (lateral, perto da base) e entrada (topo)
+  const SP=Sx(g,COR.peca), r=rExt(dn), ri=rInt(dn), Ls=Math.max(30,Cat.flT(dn)*0.1*2.5+10);
+  const W0=P(d.x*meia,d.y*meia,hsC), outPt=W0.clone().addScaledVector(d,Ls);
+  oco(SP,W0.clone().addScaledVector(d,-t),outPt,r,r,ri,ri);
+  Fim(SP,new Quadro(outPt,d),0,-1,'FLANGE',dn);
+  const xi=-d.x*meia*0.5, yi=-d.y*meia*0.5, topo=P(xi,yi,H+t), inPt=P(xi,yi,H+t+Ls), dn_=new V3(0,0,-1);
+  oco(SP,inPt,topo.clone().add(new V3(0,0,-t)),r,r,ri,ri);
+  Fim(SP,new Quadro(inPt,dn_),0,+1,'FLANGE',dn);
+  e.nome=`Reservatório ${n1(D.vol)} m³`;
+  e.eIn='FLANGE'; e.eOut='FLANGE'; e.len=0; e.zBase=p0.z;
+  e.pIn={p:inPt,d:dn_,dn,end:'FLANGE'};
+  e.pOut={p:outPt,d:d.clone(),dn,end:'FLANGE'};
+  return e;
+}
+const DIRS_RSV={Direita:[1,0,0],Esquerda:[-1,0,0],Frente:[0,-1,0],Atras:[0,1,0]};
+async function cmdReservatorio(){
+  const KM=['DEFoFo','FoFo','PVCO','PVC','PEAD','Aluminio'];
+  const rm=await pedir({tipo:'kw',msg:'Material da tubulação ligada [DEFoFo/FoFo/PVCO/PVC/PEAD/Aluminio] <DEFoFo>:',kw:KM,def:'DEFoFo'}); if(rm.t==='cancel') return;
+  const rf=await pedir({tipo:'kw',msg:'Forma [Cilindrico/Retangular] <Cilindrico>:',kw:['Cilindrico','Retangular'],def:'Cilindrico'}); if(rf.t==='cancel') return;
+  const rv=await pedir({tipo:'num',msg:'Volume útil (m³) <50>:',def:50}); if(rv.t==='cancel') return;
+  const rh=await pedir({tipo:'num',msg:'Altura útil da água (m) <4>:',def:4}); if(rh.t==='cancel') return;
+  const rn=await pedir({tipo:'num',msg:`Nível atual da água (m, de 0 a ${fmt(rh.v)}) <${fmt(rh.v)}>:`,def:rh.v}); if(rn.t==='cancel') return;
+  const rd=await pedir({tipo:'num',msg:'DN da entrada e da saída (mm) <100>:',def:100}); if(rd.t==='cancel') return;
+  const dn=DNs[ix(rd.v)]; if(dn!==rd.v) msg(`DN ${rd.v} não é padrão; usando DN${dn}.`,'warn');
+  const rs=await pedir({tipo:'num',msg:'Altura da saída acima da base (m) <0.3>:',def:0.3}); if(rs.t==='cancel') return;
+  const rr=await pedir({tipo:'kw',msg:'Lado da saída [Direita/Esquerda/Frente/Atras] <Direita>:',kw:Object.keys(DIRS_RSV),def:'Direita'}); if(rr.t==='cancel') return;
+  const rp=await pedir({tipo:'ponto',msg:'Centro da base em cm (clique ou x,y,z; o Z é a cota da base):'}); if(rp.t!=='pt') return;
+  const cmd={tipo:'RESERVATORIO',dn,forma:rf.v==='Retangular'?'RET':'CIL',vol:rv.v,h:rh.v,nivel:Math.min(rn.v,rh.v),hs:rs.v,dirVec:DIRS_RSV[rr.v],
+    fonte:{start:{p:[rp.v.x,rp.v.y,rp.v.z],d:[1,0,0],dn,mat:rm.v}}};
+  const e=adicionar(cmd); if(!e) return;
+  msg(`${e.nome} criado (#${e.id}). Ligue a tubulação: use REDE e clique na ponta da saída (snap), ou CONTINUAR → Saída.`,'ok');
+  vista('fit');
+}
+
+/* ---------- Editar elemento existente (sem apagar e recriar) ---------- */
+const MATS_ED=['DEFoFo','FoFo','PVCO','PVC','PEAD','Aluminio'];
+function edGet(o,path){return path.reduce((a,k)=>a==null?a:a[k],o)}
+function edSet(o,path,v){let a=o; for(let i=0;i<path.length-1;i++) a=a[path[i]]; a[path[path.length-1]]=v}
+function edCampos(e){
+  const c=e.cmd, F=[], rsv=e.fam==='RESERVATORIO';
+  const dnOps=DNs.map(String), endOps=END_LISTA;
+  if(rsv){
+    F.push({sub:'Reservatório'});
+    F.push({p:['forma'],r:'Forma',t:'sel',ops:['CIL','RET'],tx:{CIL:'Cilíndrico',RET:'Retangular'}});
+    F.push({p:['vol'],r:'Volume útil (m³)',t:'num',min:0.1,step:1});
+    F.push({p:['h'],r:'Altura útil da água (m)',t:'num',min:0.3,step:0.1});
+    F.push({p:['nivel'],r:'Nível atual (m)',t:'num',min:0,step:0.1});
+    F.push({p:['hs'],r:'Altura da saída (m)',t:'num',min:0,step:0.05});
+    F.push({p:['qin'],r:'Reabastecimento (L/s)',t:'num',min:0,step:0.5,vazio:true});
+    F.push({p:['dn'],r:'DN entrada/saída',t:'sel',ops:dnOps,num:true});
+  } else {
+    F.push({sub:'Peça'});
+    if(c.dn!=null) F.push({p:['dn'],r:'DN (mm)',t:'sel',ops:dnOps,num:true});
+    if(c.dn2!=null) F.push({p:['dn2'],r:'DN 2 (mm)',t:'sel',ops:dnOps,num:true});
+    if(c.dn3!=null) F.push({p:['dn3'],r:'DN 3 (mm)',t:'sel',ops:dnOps,num:true});
+    if(c.len!=null) F.push({p:['len'],r:'Comprimento (cm)',t:'num',min:1,step:10});
+    else if(c.lenForcado!=null) F.push({p:['lenForcado'],r:'Comprimento mínimo (cm)',t:'num',min:0,step:10});
+    if(c.ang!=null) F.push({p:['ang'],r:'Ângulo (°)',t:'num',min:1,step:1});
+    for(const k of ['eIn','eOut','eBr','brOut']) if(c[k]!=null) F.push({p:[k],r:{eIn:'Extremidade de entrada',eOut:'Extremidade de saída',eBr:'Extremidade da derivação',brOut:'Saída da derivação'}[k],t:'sel',ops:endOps});
+    if(VALV.includes(e.fam)||e.fam==='REGISTRO'||e.fam==='BORBOLETA') F.push({p:['fechado'],r:'Fechado',t:'chk'});
+    if(c.pset!=null||e.fam==='VRP') F.push({p:['pset'],r:'Pressão ajustada (mca)',t:'num',min:1,step:1});
+  }
+  if(c.fonte&&c.fonte.start){
+    F.push({sub:'Início da rede (posição e material)'});
+    F.push({p:['fonte','start','p',0],r:'X (cm)',t:'num',step:10});
+    F.push({p:['fonte','start','p',1],r:'Y (cm)',t:'num',step:10});
+    F.push({p:['fonte','start','p',2],r:rsv?'Z — cota da base (cm)':'Z — cota (cm)',t:'num',step:10});
+    F.push({p:['fonte','start','mat'],r:'Material da tubulação',t:'sel',ops:MATS_ED});
+    if(!rsv) F.push({p:['fonte','start','dn'],r:'DN do início (mm)',t:'sel',ops:dnOps,num:true});
+  }
+  return F;
+}
+function editarElemento(id){
+  const e=byId(id); if(!e){msg('Elemento não encontrado.','warn');return}
+  const F=edCampos(e), body=$('edBody'); body.innerHTML='';
+  $('edHead').textContent=`Editar #${e.id} · ${e.nome||e.fam}`;
+  $('edNota').textContent=e.from?'O que foi ligado depois deste elemento é refeito automaticamente a partir das novas medidas.':'Mudar posição ou DN do início refaz toda a rede ligada a partir dele.';
+  const els=[];
+  for(const f of F){
+    if(f.sub){const d=document.createElement('div');d.className='sub';d.textContent=f.sub;body.appendChild(d);continue}
+    const lb=document.createElement('label'), cur=edGet(e.cmd,f.p); let inp;
+    if(f.t==='chk'){lb.className='ck';inp=document.createElement('input');inp.type='checkbox';inp.checked=!!cur;lb.append(inp,f.r)}
+    else{
+      lb.append(f.r);
+      if(f.t==='sel'){inp=document.createElement('select'); for(const o of f.ops){const op=document.createElement('option');op.value=o;op.textContent=(f.tx&&f.tx[o])||o;inp.appendChild(op)} inp.value=String(cur)}
+      else{inp=document.createElement('input');inp.type='number';inp.step=f.step||1;if(f.min!=null)inp.min=f.min;inp.value=cur==null?'':cur; if(f.vazio) inp.placeholder='0'}
+      lb.appendChild(inp);
+    }
+    body.appendChild(lb); els.push([f,inp]);
+  }
+  const dlg=$('dlgEd');
+  $('edCancela').onclick=()=>dlg.close();
+  $('edOk').onclick=()=>{
+    const antes=JSON.stringify(rede.map(x=>x.cmd)), n0=rede.length, cmds=JSON.parse(antes), alvo=cmds.find(x=>x.id===e.id);
+    for(const [f,inp] of els){
+      let v; if(f.t==='chk') v=inp.checked; else if(f.t==='sel') v=f.num?+inp.value:inp.value; else{ if(inp.value===''&&f.vazio) v=0; else {v=+inp.value; if(isNaN(v)){msg('Valor inválido em: '+f.r,'warn');return}} if(f.min!=null&&v<f.min) v=f.min }
+      edSet(alvo,f.p,v);
+    }
+    if(alvo.tipo==='RESERVATORIO'){alvo.nivel=Math.min(alvo.nivel,alvo.h); alvo.hs=Math.min(alvo.hs,alvo.h); if(alvo.fonte&&alvo.fonte.start) alvo.fonte.start.dn=alvo.dn}
+    const depoisAntes=JSON.stringify(cmds);
+    dlg.close();
+    simEsvInvalida();
+    restauraSnap(depoisAntes);
+    if(rede.length!==n0){msg(`Não foi possível aplicar: ${n0-rede.length} elemento(s) ligado(s) depois não encaixam nas novas medidas. Alteração desfeita.`,'warn'); restauraSnap(antes); return}
+    msg(`#${e.id} atualizado.`,'ok'); if(typeof simAtualizaJa==='function'&&sim.on) simAtualizaJa();
+  };
+  dlg.showModal();
+}
+async function cmdEditar(){
+  let id=sel.size===1?[...sel][0]:null;
+  if(id==null){const r=await pedir({tipo:'el',msg:'Selecione o elemento a editar (ou selecione antes e use EDITAR):'}); if(r.t!=='el') return; id=r.v}
+  editarElemento(id);
+}
+canvas.addEventListener('dblclick',ev=>{
+  if(ocupado||pend||sim.on) return;   // com a simulacao ligada o clique abre/fecha registro; use EDITAR ou o botao do painel
+  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+  for(const h of hits){let g=h.object; while(g&&g.userData.id==null) g=g.parent; if(g){editarElemento(g.userData.id);return}}
+});
+
+/* ---------- Simulacao hidraulica (registros abertos/fechados, pressao e velocidade) ---------- */
+var simLigada=false;
+const sim={on:false,modo:'valv',cfg:{entradas:[],consumos:[]},semAuto:false,pontos:null,res:null,vis:'pressao',anim:true,arrows:true,labV:true,labP:true,fase:0,transp:true,spd:1,labels:[],part:null,setas:null,marc:null,tm:0,t0:0,painelPend:false};
+const C_HW={PVC:150,PVCO:150,PEAD:150,DEFoFo:130,Aluminio:120};
+const VALV=['REGISTRO','BORBOLETA'];
+const RAMPA={
+  pressao:[[10,0xd62828,'menos de 10 mca (insuficiente)'],[20,0xf4a020,'10 a 20 mca'],[50,0x2fa84f,'20 a 50 mca'],[100,0x1f77d0,'50 a 100 mca'],[1e9,0x7b3fb0,'acima de 100 mca']],
+  velocidade:[[0.05,0x8fb3d4,'parado (< 0,05 m/s)'],[0.6,0x4aa3e0,'0,05 a 0,6 m/s'],[1.5,0x2fa84f,'0,6 a 1,5 m/s (faixa ideal)'],[3,0xf4a020,'1,5 a 3 m/s'],[1e9,0xd62828,'acima de 3 m/s (alta)']]
+};
+const COR_SEMAGUA=0xa3adb8, COR_AGUA=0x2a9df4, COR_VABERTA=0x1f9d55, COR_VFECHADA=0xd62828;
+const hexCss=c=>'#'+c.toString(16).padStart(6,'0');
+const corRampa=(k,x)=>{const r=RAMPA[k];for(const f of r) if(x<f[0]) return f[1];return r[r.length-1][1]};
+const n1=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+const n2=x=>(Math.round(x*100)/100).toLocaleString('pt-BR');
+
+function kLocal(e,lado){
+  switch(e.fam){
+    case 'CURVA': return 0.3*Math.min(1,(e.ang||90)/90)+0.02;
+    case 'JOELHO': return 0.9*Math.min(1,(e.ang||90)/90);
+    case 'TE': return lado==='br'?1.0:0.2;
+    case 'SELA': return lado==='br'?0.8:0;
+    case 'Y': return lado==='br'?0.5:0.15;
+    case 'REDUCAO': case 'LUVA_LR': return 0.15;
+    case 'REGISTRO': return 0.2;
+    case 'BORBOLETA': return 0.5;
+    case 'RETENCAO': return 2;
+    case 'VRP': return 3;
+    default: return 0;
+  }
+}
+// grafo: cada ligacao entre pecas e um no; cada tubo/peca vira um (ou dois) trecho(s)
+function simGrafo(){
+  const canon={}, pts={}, A=[];
+  for(const e of rede){
+    const kIn=e.from?(canon[e.from.id+':'+e.from.port]||(e.from.id+':'+e.from.port)):e.id+':In';
+    canon[e.id+':In']=kIn; pts[kIn]=pts[kIn]||e.pIn.p;
+    if(e.pOut){canon[e.id+':Out']=e.id+':Out';pts[e.id+':Out']=e.pOut.p}
+    if(e.pBr){canon[e.id+':Br']=e.id+':Br';pts[e.id+':Br']=e.pBr.p}
+  }
+  // portas coincidentes (mesmo ponto) viram o mesmo no, mesmo sem ligacao formal (ex.: nova REDE iniciada numa ponta)
+  const reps=[], alias={};
+  for(const k in pts){const q=pts[k]; let r=reps.find(x=>pts[x].distanceToSquared(q)<=4); if(!r){reps.push(k);r=k} alias[k]=r}   // tolerancia de 2 cm
+  for(const k in canon) canon[k]=alias[canon[k]]||canon[k];
+  for(const e of rede){
+    const a=canon[e.id+':In'], fechado=!!e.cmd.fechado&&VALV.includes(e.fam);
+    const C=C_HW[e.mat]||130;
+    if(e.fam==='RESERVATORIO') continue;
+    if(e.pOut){
+      const dn=Math.min(e.dn,e.pOut.dn);
+      A.push({el:e,tipo:e.fam,a,b:canon[e.id+':Out'],dn,D:2*rInt(dn)/100,L:Math.max(e.len,1)/100,C,K:kLocal(e,'run'),fechado,path:(e.eixo&&e.eixo.length>1)?e.eixo:[e.pIn.p,e.pOut.p]});
+    }
+    if(e.pBr){
+      const mid=e.pIn.p.clone().add(e.pOut?e.pOut.p:e.pBr.p).multiplyScalar(.5);
+      const L=Math.max(.2,(e.pIn.p.distanceTo(mid)+mid.distanceTo(e.pBr.p))/100);
+      A.push({el:e,tipo:e.fam,a,b:canon[e.id+':Br'],dn:e.pBr.dn,D:2*rInt(e.pBr.dn)/100,L,C,K:kLocal(e,'br'),fechado:false,path:[e.pIn.p,mid,e.pBr.p]});
+    }
+  }
+  for(const a of A){let L=0; for(let i=1;i<a.path.length;i++) L+=a.path[i].distanceTo(a.path[i-1]); a.plen=L}
+  const grau={}; for(const k in canon) grau[canon[k]]=(grau[canon[k]]||0)+1;
+  return {canon,pts,A,grau};
+}
+function simPerda(ed,Q){ // Q em m3/s (>=0) -> perda em m
+  if(Q<=0) return 0;
+  const D=ed.D, v=Q/(Math.PI*D*D/4);
+  return 10.67*ed.L*Math.pow(Q,1.852)/(Math.pow(ed.C,1.852)*Math.pow(D,4.87))+ed.K*v*v/(2*9.81);
+}
+/* ---------- Solver de rede (varias entradas, malhas, VRP, bomba, retencao) ---------- */
+const FLUXO_MIN=1e-9;
+function cholResolve(A,n,b){ // A: matriz densa SPD (Float64Array n*n, destruida); devolve x ou null
+  for(let j=0;j<n;j++){
+    let s=A[j*n+j]; for(let k=0;k<j;k++) s-=A[j*n+k]*A[j*n+k];
+    if(!(s>1e-300)) return null; const d=Math.sqrt(s); A[j*n+j]=d;
+    for(let i=j+1;i<n;i++){let t=A[i*n+j]; for(let k=0;k<j;k++) t-=A[i*n+k]*A[j*n+k]; A[i*n+j]=t/d}
+  }
+  const y=new Float64Array(n), x=new Float64Array(n);
+  for(let i=0;i<n;i++){let t=b[i]; for(let k=0;k<i;k++) t-=A[i*n+k]*y[k]; y[i]=t/A[i*n+i]}
+  for(let i=n-1;i>=0;i--){let t=y[i]; for(let k=i+1;k<n;k++) t-=A[k*n+i]*x[k]; x[i]=t/A[i*n+i]}
+  return x;
+}
+// resolve a rede para: nos com carga fixa (m), demandas (m3/s), trechos fechados/removidos
+function ggaSistema(g,est){
+  const R0=ed=>ed.R, M0=ed=>ed.M;
+  const fixed=est.fixed, dem=est.dem, spec=new Set(est.spec||[]);
+  const edges=g.A.filter(a=>!a.fechado&&!est.closed.has(a)&&!est.removed.has(a));
+  const adj=new Map(); const add=(k,e)=>{let l=adj.get(k); if(!l){l=[];adj.set(k,l)} l.push(e)};
+  for(const e of edges){add(e.a,e);add(e.b,e)}
+  // 1) alcance a partir dos nos de carga fixa
+  const reach=new Set(Object.keys(fixed)); const fila=[...reach];
+  for(let i=0;i<fila.length;i++) for(const e of adj.get(fila[i])||[]){ const o=e.a===fila[i]?e.b:e.a; if(!reach.has(o)){reach.add(o);fila.push(o)} }
+  const ed=edges.filter(e=>reach.has(e.a)&&reach.has(e.b)&&e.a!==e.b);
+  const especial=new Set([...Object.keys(fixed),...spec]); for(const k in dem) if(dem[k]!==0) especial.add(k);
+  // 2) poda das pontas mortas (sem consumo): vazao zero, carga igual a do vizinho
+  const inc=new Map(); for(const e of ed){ (inc.get(e.a)||inc.set(e.a,new Set()).get(e.a)).add(e); (inc.get(e.b)||inc.set(e.b,new Set()).get(e.b)).add(e) }
+  const podados=[]; const pilha=[...inc.keys()].filter(k=>!especial.has(k)&&inc.get(k).size===1);
+  while(pilha.length){
+    const k=pilha.pop(); const s=inc.get(k); if(!s||s.size!==1||especial.has(k)) continue;
+    const e=[...s][0]; podados.push({k,e}); const o=e.a===k?e.b:e.a;
+    s.clear(); inc.delete(k); const so=inc.get(o); so.delete(e);
+    if(!especial.has(o)&&so.size===1) pilha.push(o);
+  }
+  const vivos=ed.filter(e=>!podados.some(p=>p.e===e));
+  // 3) contracao de nos de grau 2 (trechos em serie somam R e M)
+  let comp=vivos.map(e=>({A:e.a,B:e.b,comps:[{ed:e,s:1}],nodes:[e.a,e.b],R:R0(e),M:M0(e)}));
+  const rev=c=>{const t=c.A;c.A=c.B;c.B=t;c.comps=c.comps.reverse().map(x=>({ed:x.ed,s:-x.s}));c.nodes=c.nodes.reverse()};
+  const cad=new Map(); const cadd=(k,c)=>{let l=cad.get(k); if(!l){l=new Set();cad.set(k,l)} l.add(c)};
+  for(const c of comp){cadd(c.A,c);cadd(c.B,c)}
+  let mudou=true;
+  while(mudou){
+    mudou=false;
+    for(const [v,set] of [...cad.entries()]){
+      if(cad.get(v)!==set||especial.has(v)||set.size!==2) continue;
+      const [c1,c2]=[...set]; if(c1===c2||c1.A===c1.B||c2.A===c2.B) continue;
+      if(c1.B!==v) rev(c1); if(c2.A!==v) rev(c2);
+      const n={A:c1.A,B:c2.B,comps:c1.comps.concat(c2.comps),nodes:c1.nodes.concat(c2.nodes.slice(1)),R:c1.R+c2.R,M:c1.M+c2.M};
+      cad.get(c1.A).delete(c1); cad.get(c2.B).delete(c2); cad.delete(v);
+      if(n.A===n.B){ comp=comp.filter(x=>x!==c1&&x!==c2); mudou=true; continue }
+      cad.get(n.A).add(n); cad.get(n.B).add(n);
+      comp=comp.filter(x=>x!==c1&&x!==c2); comp.push(n); mudou=true;
+    }
+  }
+  // 4) Newton (GGA) sobre as cargas dos nos livres
+  const livre=[]; const idx={};
+  for(const c of comp) for(const k of [c.A,c.B]) if(fixed[k]===undefined&&idx[k]===undefined){idx[k]=livre.length;livre.push(k)}
+  const n=livre.length; for(const c of comp) c.Q=1e-3*(c.Q0==null?1:c.Q0);
+  const H=new Float64Array(n); let conv=false, it=0;
+  for(it=0;it<120;it++){
+    const L=new Float64Array(n*n), rhs=new Float64Array(n);
+    for(const k of livre) rhs[idx[k]]=-(dem[k]||0);
+    const info=comp.map(c=>{
+      const q=Math.abs(c.Q), q85=Math.pow(q,0.852), f=(c.R*q85+c.M*q)*c.Q, G=Math.max(1.852*c.R*q85+2*c.M*q,1e-7), w=1/G;
+      return {f,w};
+    });
+    comp.forEach((c,i)=>{
+      const {f,w}=info[i], corr=c.Q-f*w, ia=idx[c.A], ib=idx[c.B];
+      if(ib!==undefined){rhs[ib]+=corr; L[ib*n+ib]+=w; if(ia===undefined) rhs[ib]+=w*fixed[c.A]; else L[ib*n+ia]-=w}
+      if(ia!==undefined){rhs[ia]-=corr; L[ia*n+ia]+=w; if(ib===undefined) rhs[ia]+=w*fixed[c.B]; else L[ia*n+ib]-=w}
+    });
+    if(n){const x=cholResolve(L,n,rhs); if(!x) return {falha:'matriz singular'}; for(let i=0;i<n;i++) H[i]=x[i]}
+    const hd=k=>fixed[k]!==undefined?fixed[k]:H[idx[k]];
+    let dmax=0;
+    comp.forEach((c,i)=>{const {f,w}=info[i]; const qn=c.Q-(f-(hd(c.A)-hd(c.B)))*w; dmax=Math.max(dmax,Math.abs(qn-c.Q)); c.Q=qn});
+    if(dmax<1e-11){conv=true;break}
+  }
+  // 5) resultados: cargas de todos os nos e vazao de cada trecho original
+  const head={}; for(const k of Object.keys(fixed)) head[k]=fixed[k]; for(const k of livre) head[k]=H[idx[k]];
+  const Qed=new Map(), netOut={};
+  for(const k of Object.keys(fixed)) netOut[k]=0; for(const k of livre) netOut[k]=0;
+  for(const c of comp){
+    netOut[c.A]=(netOut[c.A]||0)+c.Q; netOut[c.B]=(netOut[c.B]||0)-c.Q;
+    let h=head[c.A], cur=c.A;
+    for(const x of c.comps){
+      const q=x.s*c.Q; Qed.set(x.ed,q);
+      const nxt=x.ed.a===cur?x.ed.b:x.ed.a;
+      const qa=Math.abs(c.Q); h-= (x.ed.R*Math.pow(qa,0.852)+x.ed.M*qa)*c.Q;
+      head[nxt]=h; cur=nxt;
+    }
+  }
+  for(let i=podados.length-1;i>=0;i--){const {k,e}=podados[i]; const o=e.a===k?e.b:e.a; head[k]=head[o]; Qed.set(e,0)}
+  return {head,Qed,netOut,reach:new Set(Object.keys(head)),comp,it,conv};
+}
+function simResolver(){
+  const g=simGrafo(), cfg=sim.cfg;
+  const res={g,ok:false,msgs:[],alertas:[],nos:{},arestas:[],els:{},saidas:[],entradas:[],qTotal:0,pMin:null,pMax:null,vMax:0};
+  const zm=k=>(g.pts[k]?g.pts[k].z:0)/100;
+  const num=x=>(x===''||x==null||isNaN(+x))?null:+x;
+  for(const a of g.A){const A=Math.PI*a.D*a.D/4; a.R=10.67*a.L/(Math.pow(a.C,1.852)*Math.pow(a.D,4.87)); a.M=a.K/(2*9.81*A*A)}
+  // entradas efetivas (reservatorio do mapa vira entrada pela saida dele)
+  const ent=[], usados=new Set();
+  for(const e0 of cfg.entradas){
+    let f=e0, rsv=null, rsvD=null;
+    if(f.tipo==='rsv'){
+      const er=byId(+f.id); if(!er||!er.pOut) continue;
+      rsv=er; rsvD=rsvDados(er);
+      if(rsvD.nivel<=rsvD.hs+0.001){(res.vazios=res.vazios||[]).push(er.id); res.msgs.push(`Reservatório #${er.id} sem água utilizável: o nível (${n1(rsvD.nivel)} m) está na altura da saída (${n1(rsvD.hs)} m) e abaixo dela nada sai.`); continue}
+      f=Object.assign({},f,{tipo:'res',nivel:rsvD.nivel-rsvD.hs,node:er.id+':Out'});
+    }
+    const n=g.canon[f.node]; if(!n||usados.has(n)) continue; usados.add(n);
+    ent.push({orig:e0,f,n,rsv,rsvD,H:f.tipo==='bomba'?(+f.h0||0):(+f.nivel||0),pump:f.tipo==='bomba'});
+  }
+  if(!ent.length&&res.vazios&&res.vazios.length){res.msgs.push('Sem água na rede: todos os reservatórios que alimentam a rede estão vazios (no nível da saída).');return res}
+  if(!ent.length){res.msgs.push('Defina ao menos uma ENTRADA (reservatório do mapa, ponto com pressão, rede existente ou bomba).');return res}
+  const saidas=[];
+  for(const c of cfg.consumos){const n=g.canon[c.node]; if(!n) continue;
+    const q=num(c.q), p=num(c.p); saidas.push({c,n,q,p,livre:q==null,modo:'fixo',voltas:0,alvo:p==null?0:p})}
+  // Torricelli: na descarga livre (pressao 0) parte da carga vira velocidade do jato, v²/2g (perda de saida K=1 no ultimo trecho)
+  for(const s of saidas) if(s.livre&&s.alvo<=1e-9&&g.grau[s.n]===1){const a=g.A.find(x=>x.a===s.n||x.b===s.n); if(a){const A0=Math.PI*a.D*a.D/4; a.M+=1/(2*9.81*A0*A0)}}
+  const vrps=g.A.filter(a=>a.tipo==='VRP'); const prv=new Map(vrps.map(a=>[a,{estado:'aberto',Q:0}]));
+  const closed=new Set(); let S=null, ultimo=null, convergiu=false, nIt=0;
+  for(let outer=0;outer<80;outer++){
+    nIt=outer+1;
+    const fixed={}, dem={}, removed=new Set(), spec=[];
+    for(const x of ent) if(!x.off) fixed[x.n]=zm(x.n)+x.H;
+    for(const s of saidas){
+      if(s.livre&&s.modo==='fixo'&&fixed[s.n]===undefined) fixed[s.n]=zm(s.n)+s.alvo;
+      else if(!s.livre) dem[s.n]=(dem[s.n]||0)+s.q/1000;
+    }
+    for(const a of vrps){
+      spec.push(a.a,a.b); const st=prv.get(a);
+      if(st.estado==='ativo'){removed.add(a); fixed[a.b]=zm(a.b)+(+a.el.cmd.pset||30); dem[a.a]=(dem[a.a]||0)+st.Q}
+      else if(st.estado==='fechado') removed.add(a);
+    }
+    S=ggaSistema(g,{fixed,dem,removed,closed,spec});
+    if(S.falha){res.alertas.push('Falha no cálculo da rede ('+S.falha+'): verifique se há trechos desligados.');return res}
+    let mudou=false;
+    // valvulas de retencao com fluxo contrario
+    for(const [ed,q] of S.Qed){ if(ed.tipo==='RETENCAO'&&q<-FLUXO_MIN&&!closed.has(ed)){closed.add(ed);mudou=true} }
+    // saidas so com pressao: fixam a carga; se a vazao saisse negativa, viram demanda zero
+    for(const s of saidas){
+      if(!s.livre) continue;
+      const head=S.head[s.n];
+      if(s.modo==='fixo'&&fixed[s.n]!==undefined&&-S.netOut[s.n]<-1e-12&&!ent.some(x=>x.n===s.n)){s.modo='zero';mudou=true}
+      else if(s.modo==='zero'&&head!==undefined&&head-zm(s.n)>s.alvo+1e-6&&s.voltas<3){s.modo='fixo';s.voltas++;mudou=true}
+    }
+    // bombas: carga depende da vazao; com fluxo contrario a valvula de retencao da bomba fecha
+    for(const x of ent){ if(!x.pump||x.off) continue;
+      if((S.netOut[x.n]||0)<-1e-9){x.off=true;mudou=true;continue}
+      const Q=Math.max(0,(S.netOut[x.n]||0)*1000), qn=Math.max(+x.f.qn||1,1e-6);
+      const Hn=Math.max(0,(+x.f.h0||0)-((+x.f.h0||0)-(+x.f.hn||0))*Math.pow(Q/qn,2));
+      if(Math.abs(Hn-x.H)>1e-10){x.H=0.5*x.H+0.5*Hn;mudou=true}
+    }
+    // VRP: ativa quando a pressao a jusante passaria do ajuste
+    for(const a of vrps){
+      const st=prv.get(a), pset=+a.el.cmd.pset||30, hb=S.head[a.b], ha=S.head[a.a];
+      if(st.estado==='aberto'){ const q=S.Qed.get(a)||0; if(hb!==undefined&&q>FLUXO_MIN&&hb-zm(a.b)>pset+1e-6){st.estado='ativo';st.Q=Math.max(0,q);mudou=true} }
+      else if(st.estado==='ativo'){
+        const Qd=S.netOut[a.b]||0;
+        if(Qd<-1e-12){st.estado='fechado';mudou=true}
+        else if(ha!==undefined&&ha<zm(a.b)+pset-1e-6){st.estado='aberto';mudou=true}
+        else if(Math.abs(Qd-st.Q)>1e-9){st.Q=Qd;mudou=true}
+      }
+    }
+    if(!mudou){convergiu=true;break}
+  }
+  if(!convergiu) res.alertas.push('O cálculo não estabilizou totalmente (válvulas/bombas alternando); confira os resultados com cuidado.');
+  if(!S.conv) res.alertas.push('O cálculo da rede não convergiu por completo; resultados aproximados.');
+  const head=S.head;
+  // resultados por no / trecho
+  for(const k in head){const p=head[k]-zm(k); res.nos[k]={h:head[k],p,z:zm(k)}; res.pMin=res.pMin==null?p:Math.min(res.pMin,p); res.pMax=res.pMax==null?p:Math.max(res.pMax,p)}
+  const flow=[];
+  for(const a of g.A){
+    const st=prv.get(a);
+    if((!S.Qed.has(a)&&!(st&&st.estado==='ativo'))||head[a.a]===undefined||head[a.b]===undefined) continue;
+    let q=S.Qed.get(a)||0;
+    if(st&&st.estado==='ativo') q=S.netOut[a.b]||0;       // vazao que passa pela VRP ativa
+    if(a.fechado||(st&&st.estado==='fechado')) q=0;
+    const A=Math.PI*a.D*a.D/4, dir=q>=0?1:-1, Q=Math.abs(q);
+    const from=dir===1?a.a:a.b, to=dir===1?a.b:a.a;
+    flow.push({a,Q:Q*1000,v:Q/A,hl:Math.abs(head[a.a]-head[a.b]),dir,from,to,len:a.plen,D0:0});
+  }
+  // distancia ao longo do fluxo a partir das entradas (para a animacao continua)
+  const dist={}; for(const x of ent) dist[x.n]=0;
+  const nos=Object.keys(head).sort((x,y)=>head[y]-head[x]);
+  const porFrom=new Map(); for(const f of flow) if(f.Q>1e-6){(porFrom.get(f.from)||porFrom.set(f.from,[]).get(f.from)).push(f)}
+  for(const k of nos){ if(dist[k]===undefined) dist[k]=0; for(const f of porFrom.get(k)||[]){const d=dist[k]+f.len; if(dist[f.to]===undefined||d<dist[f.to]) dist[f.to]=d} }
+  for(const f of flow){f.D0=dist[f.from]||0; res.arestas.push(f); res.vMax=Math.max(res.vMax,f.v)}
+  for(const e of rede){
+    const ks=[g.canon[e.id+':In'],e.pOut&&g.canon[e.id+':Out'],e.pBr&&g.canon[e.id+':Br']].filter(Boolean);
+    const ps=ks.map(k=>res.nos[k]).filter(Boolean).map(n=>n.p);
+    res.els[e.id]={agua:ps.length>0,pmed:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0,pmin:ps.length?Math.min(...ps):0,pmax:ps.length?Math.max(...ps):0,v:0,q:0};
+  }
+  for(const f of res.arestas){const r=res.els[f.a.el.id]; r.v=Math.max(r.v,f.v); r.q=Math.max(r.q,f.Q)}
+  // entradas
+  let qTot=0;
+  for(const x of ent){
+    const qs=(S.netOut[x.n]||0)*1000, q=Math.max(0,qs), pr=head[x.n]!==undefined?head[x.n]-zm(x.n):x.H;
+    const r={e:x.orig,f:x.f,n:x.n,q,H:pr,pump:x.pump,rsv:x.rsv,rsvD:x.rsvD};
+    if(x.f.cota!=null&&x.f.cota!==''&&!isNaN(+x.f.cota)) r.cp=+x.f.cota+pr;
+    if(x.rsvD) r.autonomiaH=q>1e-6?x.rsvD.volArm/(q*3.6):null;
+    const qmax=num(x.f.qmax); if(qmax!=null&&qmax>0&&q>qmax+1e-6) res.alertas.push(`A demanda (${n1(q)} L/s) passa da vazão disponível na entrada em #${x.n.split(':')[0]} (${n1(qmax)} L/s).`);
+    if(x.off) res.alertas.push(`Bomba em #${x.n.split(':')[0]} desligada no cálculo: outra entrada tem carga maior e a válvula de retenção da bomba fecha.`);
+    else if(qs<-1e-6) res.alertas.push(`Entrada em #${x.n.split(':')[0]} está RECEBENDO ${n1(-qs)} L/s de outra entrada com carga maior (como um reservatório enchendo).`);
+    if(x.pump&&!x.off&&x.H<=1e-9&&q>0) res.alertas.push('A bomba não vence essa vazão (altura manométrica zerou). Reduza as saídas.');
+    res.entradas.push(r); qTot+=q;
+  }
+  res.qTotal=qTot; res.H=res.entradas[0].H; res.cp0=res.entradas[0].cp; res.rsv=res.entradas[0].rsv; res.rsvD=res.entradas[0].rsvD; res.autonomiaH=res.entradas[0].autonomiaH;
+  res.fonteNo=ent[0].n;
+  // saidas
+  const limPN=(typeof pnQuant!=='undefined'&&pnQuant==='PN16')?160:100;
+  for(const s of saidas){
+    const idc=s.c.node.split(':')[0], no=res.nos[s.n];
+    if((g.grau[s.n]||0)>1) res.alertas.push(`Saída #${idc} está numa ligação entre peças, sem derivação: para tirar água no meio da rede é preciso um Tê, Y ou colar de tomada (Tê de sela) e a saída marcada na derivação livre.`);
+    const q=s.livre?(s.modo==='fixo'&&no?Math.max(0,-(S.netOut[s.n]||0)*1000):0):s.q;
+    res.saidas.push({s,q,p:no?no.p:null,agua:!!no});
+    if(!no) res.alertas.push(`Saída em #${idc} sem água (isolada por registro fechado ou desconectada de todas as entradas).`);
+    else if(s.livre){ if(s.modo==='zero'||q<=1e-6) res.alertas.push(`Saída #${idc}: a pressão disponível (${n1(no.p)} mca) não chega a ${n1(s.alvo)} mca; sem vazão.`) }
+    else if(s.p!=null){ if(no.p<s.p-0.05) res.alertas.push(`Saída #${idc}: pressão ${n1(no.p)} mca menor que a requerida (${n1(s.p)} mca).`) }
+    else if(no.p<10) res.alertas.push(`Pressão baixa (${n1(no.p)} mca) na saída de #${idc}.`);
+  }
+  for(const a of vrps){const st=prv.get(a); if(st.estado==='ativo') res.msgs.push(`VRP #${a.el.id} regulando a ${n1(+a.el.cmd.pset||30)} mca a jusante.`)}
+  for(const a of closed) res.alertas.push(`Válvula de retenção #${a.el.id} bloqueia: a água tenderia a ir no sentido contrário.`);
+  const altas=new Set(), neg=new Set();
+  for(const f of res.arestas) if(f.v>3) altas.add(f.a.el.id);
+  for(const k in res.nos) if(res.nos[k].p<-0.05) neg.add(k.split(':')[0]);
+  if(altas.size) res.alertas.push(`Velocidade acima de 3 m/s em ${altas.size} peça(s): #${[...altas].slice(0,8).join(', #')}${altas.size>8?'…':''}.`);
+  if(neg.size) res.alertas.push(`Pressão negativa (risco de vácuo) perto de #${[...neg].slice(0,6).join(', #')}.`);
+  if(res.pMax>limPN) res.alertas.push(`Pressão máxima ${n1(res.pMax)} mca passa de ${limPN} mca (${limPN===160?'PN16':'PN10'}).`);
+  if(ent.length>1) res.msgs.push(`${ent.length} entradas ativas: a vazão se divide conforme a pressão de cada uma.`);
+  // pontas soltas muito proximas (folga entre tubos que deveriam estar ligados)
+  {const livres=Object.keys(g.pts).filter(k=>(g.grau[k]||0)===1);
+   for(let i=0;i<livres.length;i++)for(let j=i+1;j<livres.length;j++){
+     const A=livres[i],B=livres[j]; if(A.split(':')[0]===B.split(':')[0]) continue;
+     const d=g.pts[A].distanceTo(g.pts[B]); if(d<=2||d>40) continue;
+     if(!!res.nos[A]!==!!res.nos[B]) res.alertas.push(`Folga de ${n1(d)} cm entre as pontas #${A.split(':')[0]} e #${B.split(':')[0]}: parecem desligadas, por isso a água para ali. Refaça a ligação com Snap (F3) ligado.`)}}
+  if(!saidas.length) res.msgs.push('Nenhuma saída marcada: sem vazão, a rede só fica pressurizada (pressão estática).');
+  res.iter=nIt; res.ok=true; return res;
+}
+
+/* --- visual --- */
+const matSimC=new Map();
+function matSim(m0,cor){
+  const k=m0.uuid+'|'+cor+'|'+(sim.transp?1:0); let m=matSimC.get(k);
+  if(!m){m=m0.clone(); const c=new THREE.Color(cor); if(m0.userData.kind==='i') c.multiplyScalar(.5); m.color.copy(c); m.userData=Object.assign({},m0.userData);
+    if(sim.transp){m.transparent=true;m.opacity=.5;m.depthWrite=false}
+    matSimC.set(k,m)}
+  return m;
+}
+function simCorEl(e){
+  if(e.fam==='RESERVATORIO') return null;
+  if(VALV.includes(e.fam)) return e.cmd.fechado?COR_VFECHADA:COR_VABERTA;
+  const R=sim.res; if(!R||!R.ok) return null;
+  const r=R.els[e.id]; if(!r) return null;
+  if(!r.agua) return COR_SEMAGUA;
+  if(sim.vis==='agua') return COR_AGUA;
+  if(sim.vis==='velocidade') return corRampa('velocidade',r.v);
+  return corRampa('pressao',r.pmed);
+}
+function simAplicaCor(e,cor){
+  e.grupo.traverse(o=>{
+    if(!o.isMesh) return;
+    if(!o.userData.m0) o.userData.m0=o.material;
+    if(cor==null) delete o.userData.simM; else o.userData.simM=matSim(o.userData.m0,cor);
+    atualizaMat(o);
+  });
+}
+function simPinta(){for(const e of rede) simAplicaCor(e,simCorEl(e))}
+function simLimpaVisual(){
+  simMostraPontos(false); simLimpaMarcas();
+  for(const e of rede) simAplicaCor(e,null);
+  $('simLab').innerHTML=''; sim.labels=[]; simLimpaPart();
+}
+/* --- rotulos sobre a rede --- */
+function simRotulo(cls,txt,p,pri){const d=document.createElement('div');d.className='sl '+cls;d.textContent=txt;$('simLab').appendChild(d);sim.labels.push({d,p:p.clone(),pri:pri==null?5:pri,w:0,h:0})}
+function simMontaRotulos(){
+  $('simLab').innerHTML=''; sim.labels=[]; const R=sim.res, g=R&&R.g;
+  const ptDe=key=>{const [id,port]=key.split(':'),e=byId(+id);if(!e)return null;const pt=port==='In'?e.pIn:(port==='Out'?e.pOut:e.pBr);return pt?pt.p:null};
+  if(sim.labP){
+    for(const f of sim.cfg.entradas){ if(!f.node) continue; const p=ptDe(f.node); if(!p) continue;
+      const r=R&&R.ok&&R.entradas.find(y=>y.e===f);
+      let t=f.tipo==='rsv'?'RESERVATÓRIO':f.tipo==='bomba'?'ENTRADA · BOMBA':f.tipo==='ext'?'ENTRADA · REDE EXISTENTE':'ENTRADA';
+      if(r) t+=` · ${n1(r.q)} L/s`+(f.tipo==='rsv'?(r.rsvD?` · nível ${n2(r.rsvD.nivel)} m`:''):` · ${n1(r.H)} mca`)+(r.cp!=null?` · CP ${n1(r.cp)} m`:'');
+      else if(f.tipo==='rsv'){const er=byId(+f.id); if(er) t+=` · nível ${n2(rsvDados(er).nivel)} m`}
+      simRotulo('f',t,p,0)}
+    for(const c of sim.cfg.consumos){const p=ptDe(c.node); if(!p) continue;
+      const r=R&&R.ok&&R.saidas.find(x=>x.s.c===c);
+      let t='SAÍDA';
+      if(r) t+=r.agua?` · ${n1(r.q)} L/s · ${n1(r.p)} mca`:' · sem água'; else t+=c.q!=null?` · ${n1(+c.q)} L/s`:'';
+      simRotulo('c',t,p,1)}
+  }
+  for(const e of rede){
+    if(e.fam==='VRP'&&e.pOut&&sim.labV){const m=e.pIn.p.clone().add(e.pOut.p).multiplyScalar(.5); simRotulo('c',`VRP ${n1(+e.cmd.pset||30)} mca`,m,2)}
+    else if(VALV.includes(e.fam)&&e.pOut&&sim.labV){const m=e.pIn.p.clone().add(e.pOut.p).multiplyScalar(.5); m.z+=rExt(e.dn)*1.6;
+      simRotulo(e.cmd.fechado?'vf':'va',e.cmd.fechado?'FECHADO':'ABERTO',m,3)}
+  }
+}
+/* --- setas 3D: entrada (verde-agua) e saidas (laranja) --- */
+function simLimpaMarcas(){
+  if(sim.marc){scene.remove(sim.marc);sim.marc.traverse(o=>{if(o.geometry)o.geometry.dispose()});sim.marc=null}
+}
+function simPortaInfo(key){
+  const [id,port]=key.split(':'), e=byId(+id); if(!e) return null;
+  const pt=port==='In'?e.pIn:(port==='Out'?e.pOut:e.pBr); if(!pt) return null;
+  const interior=port==='In'?pt.d.clone().normalize():pt.d.clone().normalize().negate();
+  return {p:pt.p,interior,r:rExt(pt.dn||e.dn)};
+}
+function simMontaMarcas(){
+  simLimpaMarcas(); const G=new THREE.Group(); sim.marc=G; scene.add(G);
+  const seta=(info,entra,cor)=>{
+    const L=Math.max(30,info.r*5), dir=entra?info.interior.clone():info.interior.clone().negate();
+    const tip=entra?info.p.clone():info.p.clone().addScaledVector(info.interior,-L), tail=tip.clone().addScaledVector(dir,-L);
+    const m=new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:.92});
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(info.r*.38,info.r*.38,L*.58,16),m), cn=new THREE.Mesh(new THREE.ConeGeometry(info.r*.95,L*.42,20),m);
+    const q=new THREE.Quaternion().setFromUnitVectors(Yax,dir);
+    sh.quaternion.copy(q); cn.quaternion.copy(q);
+    sh.position.copy(tail).addScaledVector(dir,L*.29); cn.position.copy(tail).addScaledVector(dir,L*.58+L*.21);
+    G.add(sh,cn);
+  };
+  for(const f of sim.cfg.entradas) if(f.tipo!=='rsv'&&f.node){const i=simPortaInfo(f.node); if(i) seta(i,true,0x0a9396)}
+  for(const c of sim.cfg.consumos){const i=simPortaInfo(c.node); if(i) seta(i,false,0xe76f51)}
+}
+/* --- particulas (animacao do fluxo) --- */
+function simLimpaPart(){
+  if(sim.part){scene.remove(sim.part.pts);sim.part.pts.geometry.dispose();sim.part.pts.material.dispose();sim.part=null}
+  if(sim.setas){scene.remove(sim.setas);sim.setas.geometry.dispose();sim.setas.material.dispose();sim.setas=null}
+}
+function simTexGota(){
+  if(sim.tex) return sim.tex;
+  const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  const g=x.createRadialGradient(32,32,2,32,32,30); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(190,235,255,.95)'); g.addColorStop(1,'rgba(120,200,255,0)');
+  x.fillStyle=g; x.beginPath(); x.arc(32,32,30,0,7); x.fill();
+  return sim.tex=new THREE.CanvasTexture(c);
+}
+function pontoNoCaminho(l,d){ // posicao e tangente a distancia d (cm) ao longo do caminho no sentido do desenho
+  const cum=l.cum; let k=1; while(k<cum.length-1&&cum[k]<d) k++;
+  const a=l.pt[k-1], b=l.pt[k], seg=Math.max(1e-6,cum[k]-cum[k-1]), f=Math.min(1,Math.max(0,(d-cum[k-1])/seg));
+  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,t:b.clone().sub(a).normalize()};
+}
+function simMontaPart(){
+  simLimpaPart(); const R=sim.res; if(!R||!R.ok) return;
+  const L=[]; let tot=0;
+  for(const ar of R.arestas){ if(ar.Q<=1e-6) continue;
+    const pt=ar.a.path, cum=[0]; for(let i=1;i<pt.length;i++) cum.push(cum[i-1]+pt[i].distanceTo(pt[i-1]));
+    const len=cum[cum.length-1]; if(len<1e-3) continue; L.push({ar,pt,cum,len}); tot+=len }
+  if(!L.length) return;
+  if(sim.arrows){ // setas fixas de sentido do fluxo (uma a cada ~3 m)
+    let cnt=0; for(const l of L) l.na=Math.max(1,Math.round(l.len/300)), cnt+=l.na;
+    const im=new THREE.InstancedMesh(new THREE.ConeGeometry(1,2.6,12),new THREE.MeshBasicMaterial({color:0x0b2545,transparent:true,opacity:.85,depthTest:sim.transp,depthWrite:false}),cnt);
+    const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), Sc=new V3(), Ps=new V3(); let i=0;
+    for(const l of L) for(let k=0;k<l.na;k++){
+      const f=(k+.5)/l.na, pn=pontoNoCaminho(l,f*l.len), dir=l.ar.dir===1?pn.t:pn.t.clone().negate();
+      Q.setFromUnitVectors(Yax,dir); const r=rExt(l.ar.a.dn)*0.8; Sc.set(r,r,r); Ps.set(pn.x,pn.y,pn.z);
+      M.compose(Ps,Q,Sc); im.setMatrixAt(i++,M);
+    }
+    im.renderOrder=11; im.frustumCulled=false; scene.add(im); sim.setas=im;
+  }
+  if(!sim.anim) return;
+  // gotas: fase global em funcao da distancia percorrida desde a entrada => o fluxo e continuo entre curvas, retas, registros e derivacoes
+  const esp=Math.max(26,tot/3500); let slots=0;
+  for(const l of L){l.n=Math.ceil(l.len/esp)+1; l.i0=slots; slots+=l.n; l.sz=Math.min(15,Math.max(8,7+4*l.ar.v))}
+  const pos=new Float32Array(slots*3), size=new Float32Array(slots), geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('size',new THREE.BufferAttribute(size,1));
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:simTexGota()},pr:{value:renderer.getPixelRatio()}},
+    vertexShader:'attribute float size;uniform float pr;void main(){gl_PointSize=size*pr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform sampler2D map;void main(){vec4 c=texture2D(map,gl_PointCoord);if(c.a<0.03)discard;gl_FragColor=c;}',
+    transparent:true,depthTest:sim.transp,depthWrite:false});
+  const pts=new THREE.Points(geo,mat); pts.renderOrder=12; pts.frustumCulled=false; scene.add(pts);
+  sim.part={pts,L,pos,size,esp};
+}
+function simFrame(){
+  const t=performance.now(), dt=Math.min(.1,(t-sim.t0)/1000||0); sim.t0=t;
+  if(sim.esv.rodando) simEsvTick(dt);
+  const S=sim.part;
+  if(S&&sim.anim){
+    const {L,pos,size,esp}=S; sim.fase=(sim.fase+60*sim.spd*dt)%esp;
+    for(const l of L){
+      const s0=(((sim.fase-l.ar.D0)%esp)+esp)%esp;
+      for(let k=0;k<l.n;k++){
+        const s=s0+k*esp, idx=l.i0+k;
+        if(s>=l.len){size[idx]=0;continue}
+        const pn=pontoNoCaminho(l,l.ar.dir===1?s:l.len-s);
+        pos[idx*3]=pn.x;pos[idx*3+1]=pn.y;pos[idx*3+2]=pn.z; size[idx]=l.sz;
+      }
+    }
+    S.pts.geometry.attributes.position.needsUpdate=true; S.pts.geometry.attributes.size.needsUpdate=true;
+  }
+  // rotulos: posicao na tela sem sobreposicao (entrada/saidas tem prioridade; registros so aparecem se couberem)
+  const w=view.clientWidth,h=view.clientHeight,v=new V3(), vis=[];
+  for(const l of sim.labels){v.copy(l.p).project(camera); const ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    if(!ok){l.d.style.display='none';continue}
+    l.d.style.display=''; if(!l.w){l.w=l.d.offsetWidth;l.h=l.d.offsetHeight}
+    l.sx=(v.x+1)/2*w; l.sy=(1-v.y)/2*h; vis.push(l)}
+  vis.sort((a,b)=>a.pri-b.pri);
+  const placed=[], cand=[[0,0],[0,1],[0,2],[1,0],[-1,0],[1,1],[-1,1],[0,3],[1,2],[-1,2],[0,4],[2,1],[-2,1]];
+  for(const l of vis){
+    let best=null;
+    for(const [cx,cy] of cand){
+      const x=l.sx-l.w/2+cx*(l.w*.55+4), y=l.sy-6-l.h-cy*(l.h+3);
+      if(!placed.some(r=>!(x+l.w+2<=r.x||r.x+r.w+2<=x||y+l.h+1<=r.y||r.y+r.h+1<=y))){best={x,y};break}
+    }
+    if(!best){ if(l.pri>=3){l.d.style.display='none';continue} best={x:l.sx-l.w/2,y:l.sy-6-l.h} }
+    placed.push({x:best.x,y:best.y,w:l.w,h:l.h});
+    l.d.style.left=Math.round(best.x)+'px'; l.d.style.top=Math.round(best.y)+'px';
+  }
+}
+/* --- hover --- */
+function simInfo(e){
+  if(!sim.on) return [];
+  const out=[];
+  if(VALV.includes(e.fam)) out.push('Estado: '+(e.cmd.fechado?'FECHADO':'aberto')+' (clique para alternar)');
+  const R=sim.res; if(!R||!R.ok) return out;
+  const r=R.els[e.id]; if(!r) return out;
+  if(!r.agua) out.push('Sem água'); else {
+    out.push(`Pressão: ${n1(r.pmin)}${r.pmax-r.pmin>0.05?' a '+n1(r.pmax):''} mca`);
+    if(r.q>0) out.push(`Vazão: ${n2(r.q)} L/s · velocidade ${n2(r.v)} m/s`); else out.push('Sem vazão (parado)');
+  }
+  return out;
+}
+/* --- acoes --- */
+function simAlterna(e){
+  if(e.cmd.fechado) delete e.cmd.fechado; else e.cmd.fechado=true;
+  msg(`${e.nome} #${e.id}: ${e.cmd.fechado?'FECHADO':'aberto'}.`,'ok');
+  aoMudar(); simAtualizaJa();
+}
+function simPorta(ev,soLivres){
+  const b=canvas.getBoundingClientRect(); let best=null,bd=18; const g=soLivres?simGrafo():null;
+  for(const e of rede) for(const [pt,k] of [[e.pIn,'In'],[e.pOut,'Out'],[e.pBr,'Br']]){
+    if(!pt) continue; if(g&&(g.grau[g.canon[e.id+':'+k]]||0)!==1) continue;
+    const q=pt.p.clone().project(camera); if(q.z>=1) continue;
+    const d=Math.hypot((q.x+1)/2*b.width+b.left-ev.clientX,(1-q.y)/2*b.height+b.top-ev.clientY);
+    if(d<bd){bd=d;best=e.id+':'+k}
+  }
+  return best;
+}
+// registro sob o cursor: tolerante (acerta pelo corpo 3D ou pela proximidade na tela, ate ~28 px do centro)
+function simValvulaEm(ev){
+  const vs=rede.filter(e=>VALV.includes(e.fam)); if(!vs.length) return null;
+  const b=canvas.getBoundingClientRect(), mx=ev.clientX-b.left, my=ev.clientY-b.top;
+  let melhor=null, bd=28; const v=new THREE.Vector3();
+  for(const e of vs){
+    const a=e.pIn.p, o=e.pOut?e.pOut.p:e.pIn.p; v.copy(a).add(o).multiplyScalar(.5).project(camera);
+    if(v.z>1) continue;
+    const d=Math.hypot((v.x+1)/2*b.width-mx,(1-v.y)/2*b.height-my);
+    if(d<bd){bd=d;melhor=e}
+  }
+  if(melhor) return melhor;
+  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+  for(const h of hits.slice(0,6)){let g=h.object;while(g&&g.userData.id==null)g=g.parent;
+    if(g){const e=byId(g.userData.id); if(e&&VALV.includes(e.fam)) return e}}
+  return null;
+}
+canvas.addEventListener('pointermove',ev=>{
+  if(!sim.on||sim.modo!=='valv'||ev.buttons) {if(canvas.style.cursor==='pointer')canvas.style.cursor='';return}
+  canvas.style.cursor=simValvulaEm(ev)?'pointer':'';
+});
+function simClique(ev){
+  if(sim.modo==='valv'){
+    const e=simValvulaEm(ev); if(e){simAlterna(e);return true}
+    return false;
+  }
+  const k=simPorta(ev,true);
+  if(!k){msg('Só dá para marcar numa PONTA LIVRE (bolinhas amarelas). No meio da rede, insira antes um Tê, Y ou colar de tomada (Tê de sela) e marque a derivação.','warn');return true}
+  const g=simGrafo(), kk=g.canon[k];
+  if(sim.modo==='fonte'){
+    if($('sTipo').value==='rsv'){msg('Para reservatório do mapa use o botão "Adicionar este reservatório como entrada". Escolha outro tipo para marcar um ponto.','warn');return true}
+    const nova=Object.assign({node:k},simLeFonte());
+    const i=sim.cfg.entradas.findIndex(x=>g.canon[x.node]===kk); if(i>=0) sim.cfg.entradas[i]=nova; else sim.cfg.entradas.push(nova);
+    sim.semAuto=false; msg('Entrada marcada em #'+k.replace(':',' / ')+'. (Esc para terminar)','ok');
+  } else if(sim.modo==='cons'){
+    const qs=$('sQ').value, ps=$('sP').value;
+    const q=qs===''?null:Math.max(0,+qs), pr=ps===''?null:Math.max(0,+ps);
+    const ex=sim.cfg.consumos.find(c=>g.canon[c.node]===kk);
+    if(ex){ex.q=q;ex.p=pr} else sim.cfg.consumos.push({node:k,q,p:pr});
+    msg(`Saída em #${k.replace(':',' / ')}: ${q!=null?n1(q)+' L/s':'vazão calculada'}${pr!=null?' · '+n1(pr)+' mca':(q==null?' · pressão 0 (descarga livre)':'')}. (Esc para terminar)`,'ok');
+  }
+  aoMudar(); simAtualizaJa(); simMostraPontos(true); return true;
+}
+function simMostraPontos(on){
+  if(sim.pontos){scene.remove(sim.pontos);sim.pontos.traverse(o=>{if(o.geometry)o.geometry.dispose()});sim.pontos=null}
+  if(!on) return;
+  const g=simGrafo(), G=new THREE.Group(); sim.pontos=G; scene.add(G);
+  const m=new THREE.MeshBasicMaterial({color:0xffd400,depthTest:false,transparent:true,opacity:.9});
+  for(const e of rede) for(const [pt,k] of [[e.pIn,'In'],[e.pOut,'Out'],[e.pBr,'Br']]){
+    if(!pt) continue; const n=g.canon[e.id+':'+k]; if((g.grau[n]||0)!==1) continue;
+    const s=new THREE.Mesh(new THREE.SphereGeometry(Math.max(4,rExt(pt.dn||e.dn)*0.45),12,10),m); s.position.copy(pt.p); s.renderOrder=13; G.add(s);
+  }
+}
+function simModo(m){
+  simMostraPontos(m!=='valv'&&sim.on);
+  sim.modo=m; $('sFonte').classList.toggle('on',m==='fonte'); $('sCons').classList.toggle('on',m==='cons');
+  canvas.style.cursor=m==='valv'?'':'copy';
+  if(m==='fonte') msg('Clique na ponta da rede onde a água ENTRA (reservatório/bomba). Esc cancela.','eco');
+  if(m==='cons') msg('Clique nas pontas onde a água SAI (vazão/pressão do painel). Esc termina.','eco');
+}
+function simLeFonte(){
+  const qm=$('sQmax').value, qmax=qm===''?null:+qm;
+  const t=$('sTipo').value;
+  if(t==='rsv'){const id=+$('sRsvSel').value; return {tipo:'rsv',id,node:id+':Out',qmax}}
+  if(t==='ext'){const ct=$('sCext').value; return {tipo:'ext',nivel:Math.max(0,+$('sPext').value||0),cota:ct===''?null:+ct,qmax}}
+  return {tipo:t,nivel:+$('sNivel').value||0,h0:+$('sH0').value||0,hn:+$('sHn').value||0,qn:+$('sQn').value||1,qmax};
+}
+function simMostraTipo(){
+  const t=$('sTipo').value;
+  $('sRsvBox').classList.toggle('hide',t!=='rsv'); $('sRsv').classList.toggle('hide',t!=='res'); $('sExt').classList.toggle('hide',t!=='ext');
+  $('sBmb').classList.toggle('hide',t!=='bomba'); $('sFonteBtn').classList.toggle('hide',t==='rsv'); $('sRsvBtn').classList.toggle('hide',t!=='rsv');
+}
+function simListaRsv(){
+  const L=rede.filter(e=>e.fam==='RESERVATORIO'), sel=$('sRsvSel'), cur=sel.value;
+  const html=L.map(e=>`<option value="${e.id}">#${e.id} ${e.nome}</option>`).join('')||'<option value="0">(nenhum reservatório no mapa)</option>';
+  if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+}
+function simPoeFonteNoPainel(f){
+  simListaRsv();
+  if(f){
+    $('sTipo').value=f.tipo||'res'; if(f.tipo==='rsv') $('sRsvSel').value=String(f.id);
+    if(f.tipo==='ext'){$('sPext').value=f.nivel??25; $('sCext').value=f.cota==null?'':f.cota}
+    else $('sNivel').value=f.nivel??20;
+    $('sH0').value=f.h0??60; $('sHn').value=f.hn??50; $('sQn').value=f.qn??10;
+    $('sQmax').value=f.qmax==null?'':f.qmax;
+  } else if(rede.some(e=>e.fam==='RESERVATORIO')) $('sTipo').value='rsv';
+  simMostraTipo();
+}
+function simAutoFonte(){
+  const c=sim.cfg, L=rede.filter(e=>e.fam==='RESERVATORIO'&&e.pOut);
+  c.entradas=c.entradas.filter(x=>x.tipo!=='rsv'||L.some(e=>e.id===+x.id));
+  if(!c.entradas.length&&L.length&&!sim.semAuto) c.entradas=L.map(e=>({tipo:'rsv',id:e.id,node:e.id+':Out',qmax:null}));
+}
+/* --- persistencia --- */
+function simDados(){const c=sim.cfg; return (c.entradas.length||c.consumos.length)?{sim:{entradas:c.entradas,consumos:c.consumos,vis:sim.vis}}:{}}
+function simCarrega(d){
+  const ent=d&&Array.isArray(d.entradas)?d.entradas:(d&&d.fonte?[d.fonte]:[]);
+  sim.cfg={entradas:ent,consumos:d&&Array.isArray(d.consumos)?d.consumos:[]}; sim.semAuto=false;
+  if(d&&d.vis){sim.vis=d.vis;$('sVis').value=d.vis}
+  simPoeFonteNoPainel(ent[0]||null);
+  if(sim.on) simAgenda();
+}
+/* --- painel --- */
+function simPainel(){
+  const ae=document.activeElement;
+  if(ae&&ae.tagName==='INPUT'&&ae.closest&&ae.closest('#pSim')&&(ae.dataset.act||ae.id==='sRsvNivel'||ae.id==='sRsvQin')){sim.painelPend=true;return}
+  sim.painelPend=false;
+  simListaRsv();
+  const R=sim.res, c=sim.cfg, g=R&&R.g;
+  // entradas
+  const nomeNo=k=>'#'+String(k).replace(':',' / ');
+  $('sListaE').innerHTML=c.entradas.map((x,i)=>{
+    const r=R&&R.ok&&R.entradas.find(y=>y.e===x);
+    const d=x.tipo==='rsv'?`Reservatório #${x.id}`:x.tipo==='bomba'?`Bomba em ${nomeNo(x.node)} (${n1(x.h0)}→${n1(x.hn)} mca a ${n1(x.qn)} L/s)`:x.tipo==='ext'?`Rede existente em ${nomeNo(x.node)}: ${n1(x.nivel)} mca${x.cota!=null?` (cota ${n1(+x.cota)} m)`:''}`:`Ponto ${nomeNo(x.node)}: ${n1(x.nivel)} m de coluna d'água`;
+    const ok=x.tipo==='rsv'?!!byId(+x.id):!!byId(+String(x.node).split(':')[0]);
+    return `<div class="li" style="flex-wrap:wrap"><span>${ok?'':'<span class="al">(não existe mais) </span>'}${d}</span><span>${x.tipo==='rsv'?'':`<button data-act="edE" data-i="${i}" title="Carregar no formulário para editar">Editar</button> `}<button data-act="delE" data-i="${i}" title="Remover">×</button></span>
+      <span style="flex-basis:100%" class="mut">${r?`→ fornece <b>${n2(r.q)} L/s</b> · pressão ${n1(r.H)} mca${r.autonomiaH!=null?` · esvazia em ${r.autonomiaH>=1?n1(r.autonomiaH)+' h':n1(r.autonomiaH*60)+' min'}`:''}`:''}</span></div>`}).join('')||'<span class="al">Nenhuma entrada definida.</span>';
+  // dados do reservatorio escolhido no formulario
+  const er=$('sTipo').value==='rsv'?byId(+$('sRsvSel').value):null;
+  if(er){
+    const d=rsvDados(er); if(document.activeElement!==$('sRsvNivel')) $('sRsvNivel').value=d.nivel; $('sRsvNivel').max=d.h; if(document.activeElement!==$('sRsvQin')) $('sRsvQin').value=d.qin?d.qin:'';
+    let h=`Volume útil <b>${n1(d.vol)} m³</b> · altura útil ${n2(d.h)} m · ${d.ret?`${n2(d.lado)}×${n2(d.lado)} m`:`Ø ${n2(d.R*2)} m`}<br>Armazenado agora: <b>${n1(d.volArm)} m³</b> (${n1(d.nivel/d.h*100)}%)<br>Cota da base ${n2(d.zBase)} m · cota da água ${n2(d.zBase+d.nivel)} m · saída a ${n2(d.hs)} m da base<br>Pressão estática na saída: <b>${n1(d.nivel-d.hs)} mca</b>`;
+    $('sRsvInfo').innerHTML=h;
+  } else $('sRsvInfo').innerHTML=rede.some(e=>e.fam==='RESERVATORIO')?'':'<span class="al">Nenhum reservatório no mapa. Use o botão <b>Reservatório</b> na barra.</span>';
+  // saidas
+  const num=v=>v==null||v===''?'':v;
+  $('sListaC').innerHTML=c.consumos.filter(x=>byId(+x.node.split(':')[0])).map(x=>{
+    const r=R&&R.ok&&R.saidas.find(y=>y.s.c===x);
+    const res=r?(r.agua?`→ <b>${n2(r.q)} L/s</b> · <b>${n1(r.p)} mca</b>`:'<span class="al">sem água</span>'):'';
+    return `<div class="li" style="flex-wrap:wrap"><span>#${x.node.replace(':',' / ')}</span>
+      <span>Q <input type="number" data-act="cq" data-k="${x.node}" value="${num(x.q)}" placeholder="calc." style="width:58px" min="0" step="0.5"> P <input type="number" data-act="cp" data-k="${x.node}" value="${num(x.p)}" placeholder="—" style="width:52px" min="0" step="1"></span>
+      <button data-act="delc" data-k="${x.node}" title="Remover">×</button><span style="flex-basis:100%" class="mut">${res}</span></div>`}).join('')||'<span class="mut">Nenhuma saída marcada.</span>';
+  const vs=rede.filter(e=>VALV.includes(e.fam)||e.fam==='VRP');
+  $('sListaV').innerHTML=vs.map(e=>VALV.includes(e.fam)
+    ?`<div class="li"><span>#${e.id} ${e.nome} DN${e.dn}</span><button class="${e.cmd.fechado?'vf':'va'}" data-act="tog" data-id="${e.id}">${e.cmd.fechado?'Fechado — abrir':'Aberto — fechar'}</button></div>`
+    :`<div class="li"><span>#${e.id} VRP — pressão a jusante</span><span><input type="number" data-act="pset" data-id="${e.id}" value="${+e.cmd.pset||30}" style="width:64px"> mca</span></div>`).join('')||'<span class="mut">Nenhum registro na rede.</span>';
+  let lg='';
+  if(sim.vis==='agua') lg=`<div class="lg"><i style="background:${hexCss(COR_AGUA)}"></i>com água</div><div class="lg"><i style="background:${hexCss(COR_SEMAGUA)}"></i>sem água</div>`;
+  else lg=RAMPA[sim.vis].map(r=>`<div class="lg"><i style="background:${hexCss(r[1])}"></i>${r[2]}</div>`).join('');
+  lg+=`<div class="lg"><i style="background:${hexCss(COR_VABERTA)}"></i>registro aberto <i style="background:${hexCss(COR_VFECHADA)};margin-left:8px"></i>fechado</div>`;
+  $('sLeg').innerHTML=lg;
+  let h='';
+  if(!R||!R.ok) h=(R?R.msgs:['Defina a entrada.']).map(m=>`<div class="al">${m}</div>`).join('')+(R&&R.alertas?R.alertas.map(a=>`<div class="al">⚠ ${a}</div>`).join(''):'');
+  else{
+    h+=`<div>Vazão total fornecida: <b>${n2(R.qTotal)} L/s</b> · ${R.entradas.length} entrada(s)</div>`;
+    for(const x of R.entradas) if(x.cp!=null) h+=`<div class="mut">Cota piezométrica na entrada #${x.n.split(':')[0]}: <b>${n1(x.cp)} m</b></div>`;
+    h+=`<div>Pressão na rede: <b>${n1(R.pMin)}</b> a <b>${n1(R.pMax)}</b> mca</div>`;
+    h+=`<div>Velocidade máxima: <b>${n2(R.vMax)} m/s</b></div>`;
+    h+=R.msgs.map(m=>`<div class="mut">${m}</div>`).join('');
+    h+=R.alertas.length?R.alertas.map(a=>`<div class="al">⚠ ${a}</div>`).join(''):'<div class="okk">✓ Sem alertas (pressão, velocidade e fluxo dentro do esperado).</div>';
+    h+=`<details style="margin-top:6px"><summary>Detalhe por trecho (${R.arestas.length})</summary><table style="font-size:11px"><tr><th>Peça</th><th class="n">Q L/s</th><th class="n">v m/s</th><th class="n">Perda m</th><th class="n">P mca</th></tr>`
+      +R.arestas.map(ar=>{const a=R.nos[ar.from],b=R.nos[ar.to];return `<tr${ar.v>3?' class="warnli"':''}><td>#${ar.a.el.id} ${ar.a.el.nome} DN${ar.a.dn}</td><td class="n">${n2(ar.Q)}</td><td class="n">${n2(ar.v)}</td><td class="n">${n2(ar.hl)}</td><td class="n">${n1(a.p)}→${n1(b.p)}</td></tr>`}).join('')+'</table></details>';
+    h+='<div class="mut" style="margin-top:4px">Perda de carga: Hazen-Williams (C: PVC/PEAD/PVCO 150, DEFoFo 130, alumínio 120) + perdas localizadas (K). Cota = altura Z do desenho (cm → m). Reservatório: nível mantido constante.</div>';
+  }
+  $('sResumo').innerHTML=h;
+  simEsvPainel(); simStatus();
+}
+function simStatus(){
+  const el=$('sStat'); if(!el) return; const r=sim.res, ch=[];
+  if(r&&r.ok){ ch.push(`<span class="chip">${n1(r.qTotal)} L/s</span>`); if(r.pMin!=null) ch.push(`<span class="chip">${n1(r.pMin)}–${n1(r.pMax)} mca</span>`);
+    ch.push(`<span class="chip">${r.entradas.length} ent. · ${r.saidas.length} saí.</span>`);
+    if(r.alertas.length) ch.push(`<span class="chip w">${r.alertas.length} alerta${r.alertas.length>1?'s':''}</span>`);
+    if(sim.esv&&sim.esv.serie) ch.push(`<span class="chip">${sim.esv.rodando?'▶':'⏸'} ${fmtT(sim.esv.t)}</span>`);
+  } else if(r&&r.msgs&&r.msgs.length) ch.push(`<span class="chip w">${r.msgs[0].slice(0,70)}</span>`);
+  el.innerHTML=ch.join('');
+}
+// secoes recolhiveis (lembra o que ficou aberto)
+function simSecoes(){
+  const P=$('pSim'); let sv={}; try{sv=JSON.parse(localStorage.getItem('redesagua.simsec')||'{}')}catch(err){}
+  P.querySelectorAll('.sec').forEach((sec,i)=>{
+    const b=sec.querySelector(':scope>b'); if(!b) return;
+    const d=document.createElement('details'); d.className='sec'; d.dataset.i=i;
+    const sm=document.createElement('summary'); sm.innerHTML=b.innerHTML; b.remove();
+    d.appendChild(sm); while(sec.firstChild) d.appendChild(sec.firstChild);
+    d.open=sv[i]!=null?!!sv[i]:(i!==4);          // Visualizacao comeca recolhida
+    d.addEventListener('toggle',()=>{sv[i]=d.open;try{localStorage.setItem('redesagua.simsec',JSON.stringify(sv))}catch(err){}});
+    sec.replaceWith(d);
+  });
+  $('sTudoAb').onclick=()=>P.querySelectorAll('details.sec').forEach(d=>d.open=true);
+  $('sTudoFe').onclick=()=>P.querySelectorAll('details.sec').forEach(d=>d.open=false);
+}
+function simCsv(){
+  const R=sim.res; if(!R||!R.ok){msg('Defina a entrada antes de gerar o relatório.','warn');return}
+  const l=['Trechos;Peça;DN;Comprimento_m;Vazão_Ls;Velocidade_ms;Perda_m'];
+  for(const ar of R.arestas) l.push(['#'+ar.a.el.id,ar.a.el.nome,ar.a.dn,n2(ar.a.L),n2(ar.Q),n2(ar.v),n2(ar.hl)].join(';'));
+  l.push('','Saídas;Vazão_Ls;Pressão_mca;Pressão_exigida_mca');
+  for(const x of R.saidas) l.push(['#'+x.s.c.node,n2(x.q),x.agua?n1(x.p):'sem água',x.s.p==null?'':n1(x.s.p)].join(';'));
+  l.push('','Entradas;Tipo;Vazão_Ls;Pressão_mca');
+  for(const x of R.entradas) l.push(['#'+x.n,x.rsv?'Reservatório #'+x.rsv.id:x.f.tipo,n2(x.q),n1(x.H)].join(';'));
+  for(const x of R.entradas) if(x.rsvD){const d=x.rsvD; l.push('',`Reservatório;#${x.rsv.id}`,`Volume útil (m3);${n1(d.vol)}`,`Altura útil (m);${n2(d.h)}`,`Nível atual (m);${n2(d.nivel)}`,`Volume armazenado (m3);${n1(d.volArm)}`,`Cota da base (m);${n2(d.zBase)}`,`Altura da saída (m);${n2(d.hs)}`,`Autonomia (h);${x.autonomiaH==null?'':n1(x.autonomiaH)}`)}
+  l.push('','Resumo;Valor',`Vazão total (L/s);${n2(R.qTotal)}`,`Pressão mínima (mca);${n1(R.pMin)}`,`Pressão máxima (mca);${n1(R.pMax)}`,`Velocidade máxima (m/s);${n2(R.vMax)}`);
+  for(const a of R.alertas) l.push('Alerta;'+a);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Simulacao_RedesAgua.csv';a.click();
+}
+/* --- esvaziamento do reservatorio (simulacao ao longo do tempo) --- */
+const fmtT=sg=>{sg=Math.max(0,Math.round(sg)); const h=Math.floor(sg/3600), m=Math.floor(sg%3600/60), x=sg%60; return h>0?`${h} h ${String(m).padStart(2,'0')} min`:(m>0?`${m} min ${String(x).padStart(2,'0')} s`:`${x} s`)};
+sim.esv={rodando:false,t:0,ult:0,serie:null,ref:0};
+function simRsvEntradas(){return rede.filter(e=>e.fam==='RESERVATORIO'&&e.pOut&&sim.cfg.entradas.some(x=>x.tipo==='rsv'&&+x.id===e.id))}
+// integra o nivel no tempo (Heun, passo adaptativo): vazao muda com a pressao; abaixo da saida nada sai
+function simEsvIntegra(){
+  const rs=simRsvEntradas(); if(!rs.length) return {erro:'Nenhum reservatório do mapa está definido como entrada.'};
+  const salvo=new Map(NIVEL_SIM), ant=sim.esv.serie, t0=ant?sim.esv.t:0;
+  const antV=ant?Object.fromEntries(ant.info.map(x=>[x.id,x.vazio])):{};
+  // parte do nivel atual (se a simulacao ja andou) e do instante atual: mexer em registro nao reinicia
+  const info=rs.map(e=>{const d=rsvDados(e); return {e,id:e.id,area:d.area,h:d.h,hs:d.hs,qin:d.qin,niv:d.nivel,vol:d.volUtil,vazio:d.nivel<=d.hs+0.001?(antV[e.id]!=null?antV[e.id]:t0):null,q:0}});
+  const serie=[]; let t=t0, incompleto=null, semFluxo=false;
+  const taxas=()=>{
+    for(const x of info) NIVEL_SIM.set(x.id,x.niv);
+    const R=simResolver(), out={};
+    for(const x of info){const r=R.ok?R.entradas.find(y=>y.rsv===x.e):null; x.q=(r&&x.vazio==null)?r.q:0; out[x.id]=x.vazio!=null?0:-(x.q-x.qin)/1000/x.area}
+    return out;
+  };
+  const ponto=()=>({t,niv:Object.fromEntries(info.map(x=>[x.id,x.niv])),q:Object.fromEntries(info.map(x=>[x.id,x.q]))});
+  try{
+    for(let passo=0;passo<600;passo++){
+      const A=taxas(); serie.push(ponto());
+      const ativos=info.filter(x=>x.vazio==null); if(!ativos.length) break;
+      const desc=ativos.filter(x=>A[x.id]<-1e-12);
+      if(!desc.length){incompleto='nenhuma saída consome água (ou o reabastecimento cobre a vazão)';semFluxo=true;break}
+      let dt=Math.max(0.5,Math.min(...desc.map(x=>Math.max(0.05*(x.niv-x.hs),0.002)/(-A[x.id]))));
+      const chega=desc.filter(x=>(x.niv-x.hs-0.001)/(-A[x.id])<=dt*(1+1e-9));
+      if(chega.length) dt=Math.min(...chega.map(x=>(x.niv-x.hs-0.001)/(-A[x.id])));
+      const niv0=info.map(x=>x.niv);
+      for(const x of ativos) x.niv=Math.min(x.h,Math.max(x.hs,x.niv+A[x.id]*dt));
+      const B=taxas();
+      info.forEach((x,i)=>{ if(x.vazio==null){ const rate=(A[x.id]+B[x.id])/2; x.niv=Math.min(x.h,Math.max(x.hs,niv0[i]+rate*dt)) } });
+      t+=dt;
+      for(const x of chega){x.niv=x.hs;x.vazio=t}
+      if(t>1e9){incompleto='tempo muito longo';break}
+      if(passo===599) incompleto='muitos passos (resultado parcial)';
+    }
+  } finally { NIVEL_SIM.clear(); for(const [k,v] of salvo) NIVEL_SIM.set(k,v) }
+  for(const x of info) x.q=0;
+  info.forEach(x=>{x.niv=x.vazio!=null?x.hs:x.niv});
+  serie.push(ponto());
+  const todos=info.every(x=>x.vazio!=null), total=todos?Math.max(...info.map(x=>x.vazio)):t;
+  return {serie,info,total,todos,incompleto,semFluxo,t0,t:total};
+}
+function simEsvInterp(S,t){ // niveis e vazoes no instante t
+  const a=S.serie; if(t<=a[0].t) return a[0]; if(t>=a[a.length-1].t) return a[a.length-1];
+  let lo=0,hi=a.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(a[m].t<=t) lo=m; else hi=m}
+  const f=(t-a[lo].t)/Math.max(1e-9,a[hi].t-a[lo].t), niv={}, q={};
+  for(const id in a[lo].niv){niv[id]=a[lo].niv[id]+(a[hi].niv[id]-a[lo].niv[id])*f; q[id]=a[lo].q[id]+(a[hi].q[id]-a[lo].q[id])*f}
+  return {t,niv,q};
+}
+function simEsvAplica(estado){ // poe os niveis simulados nos reservatorios (agua baixa no 3D)
+  for(const e of rede) if(e.fam==='RESERVATORIO'){
+    if(estado&&estado.niv[e.id]!=null) NIVEL_SIM.set(e.id,estado.niv[e.id]); else NIVEL_SIM.delete(e.id);
+    if(e.rsvAgua) e.rsvAgua();
+  }
+}
+function simEsvCalc2(){
+  sim.esv.serie=null; sim.esv.t=0; const S2=simEsvIntegra(); if(S2.erro){msg(S2.erro,'warn');$('sEsvInfo').innerHTML='';return null}
+  sim.esv.serie=S2; return S2;
+}
+// mexer em registro/peca durante o esvaziamento: recalcula daqui pra frente, sem voltar ao inicio
+function simEsvRecalc(){
+  const E=sim.esv; if(!E.serie) return;
+  const S=simEsvIntegra(); if(S.erro){simEsvInvalida();return}
+  E.serie=S;
+}
+function simEsvInvalida(){
+  if(!sim.esv) return; sim.esv.rodando=false; sim.esv.t=0; sim.esv.serie=null;
+  if(NIVEL_SIM.size){simEsvAplica(null)}
+  if($('sEsvInfo')) $('sEsvInfo').innerHTML='';
+}
+function simEsvPainel(){
+  const el=$('sEsvInfo'), E=sim.esv, S=E.serie; if(!el) return;
+  if(!S){el.innerHTML='<span class="mut">Clique em ▶ para calcular e animar.</span>';return}
+  const est=simEsvInterp(S,E.t);
+  let h=`<div>Tempo simulado: <b>${fmtT(E.t)}</b>${S.todos?` de <b>${fmtT(S.total)}</b>`:''}</div>`;
+  for(const x of S.info){
+    const nv=est.niv[x.id], util=Math.max(0,(nv-x.hs))*x.area;
+    h+=`<div class="li" style="flex-wrap:wrap"><span><b>#${x.id}</b> nível <b>${n2(nv)} m</b> (${n1(nv/x.h*100)}%)</span><span>${util<=x.area*0.0015?'<span class="al">VAZIO</span>':`restam ${n1(util)} m³ úteis`}</span><span style="flex-basis:100%" class="mut">vazão ${n2(est.q[x.id]||0)} L/s · saída a ${n2(x.hs)} m (abaixo disso nada sai)${x.vazio!=null?` · esvazia em <b>${x.vazio===0?'0 s':fmtT(x.vazio)}</b> (volume útil ${n1(x.vol)} m³)`:''}</span></div>`;
+  }
+  if(S.semFluxo) h+=`<div class="al">⏸ Sem vazão no momento (${S.incompleto}). Se um registro está fechado, o nível fica parado e segue de onde parou ao reabrir.</div>`;
+  else if(S.incompleto) h+=`<div class="al">⚠ Não esvazia: ${S.incompleto}.</div>`;
+  else if(S.todos) h+=`<div class="okk">Tempo total até esvaziar: ${fmtT(S.total)}</div>`;
+  el.innerHTML=h;
+}
+function simEsvTick(dtReal){
+  const E=sim.esv; if(!E.rodando||!E.serie) return;
+  const S=E.serie, vel=$('sEsvVel').value, mult=vel==='auto'?Math.max(1,(S.total-S.t0)/30):+vel;
+  E.t=S.semFluxo?E.t+dtReal*mult:Math.min(S.total,E.t+dtReal*mult);   // sem vazao (registro fechado): o relogio segue e espera reabrir
+  const est=simEsvInterp(S,E.t); simEsvAplica(est);
+  const agora=performance.now();
+  if(!S.semFluxo&&E.t>=S.total){E.rodando=false; simAtualizaJa(); simEsvPainel(); return}
+  if(agora-E.ref>180){E.ref=agora; simAtualizaJa(); simEsvPainel()}
+}
+const CHAVE_PREFS='redesagua.simprefs';
+function simSalvaPrefs(){try{localStorage.setItem(CHAVE_PREFS,JSON.stringify({anim:sim.anim,arrows:sim.arrows,labV:sim.labV,labP:sim.labP,transp:sim.transp,spd:sim.spd}))}catch(err){}}
+try{const pf=JSON.parse(localStorage.getItem(CHAVE_PREFS)||'null'); if(pf){for(const k of ['anim','arrows','labV','labP','transp']) if(typeof pf[k]==='boolean') sim[k]=pf[k]; if(pf.spd>0) sim.spd=pf.spd}}catch(err){}
+let simTm=0;
+function simAgenda(){clearTimeout(simTm);simTm=setTimeout(simAtualizaJa,70)}
+function simAtualizaJa(){
+  clearTimeout(simTm); if(!sim.on) return;
+  simAutoFonte();
+  try{sim.res=simResolver()}catch(err){console.error(err);sim.res={ok:false,msgs:['Erro na simulação: '+err.message],alertas:[],g:null}}
+  simPinta(); simMontaRotulos(); simMontaMarcas(); simMontaPart(); simPainel();
+}
+function simLiga(on){
+  sim.on=on; simLigada=on; sim.t0=performance.now();
+  $('pSim').classList.toggle('hide',!on); $('btSim').classList.toggle('on',on);
+  if(on){
+    simPoeFonteNoPainel(null); $('sVis').value=sim.vis; $('sAnim').checked=sim.anim; $('sTransp').checked=sim.transp; $('sArr').checked=sim.arrows; $('sLabP').checked=sim.labP; $('sLabV').checked=sim.labV; $('sSpd').value=sim.spd;
+    msg('Simulação ligada: defina a entrada (reservatório ou ponto) e as saídas; clique nos registros para abrir/fechar.','ok');
+    simAtualizaJa();
+  } else {simEsvInvalida();simModo('valv');simLimpaVisual();sim.res=null;msg('Simulação desligada.','eco')}
+}
+(function(){
+  const P=$('pSim');
+  $('sFechar').onclick=()=>simLiga(false);
+  $('sFonte').onclick=()=>simModo(sim.modo==='fonte'?'valv':'fonte');
+  $('sCons').onclick=()=>simModo(sim.modo==='cons'?'valv':'cons');
+  $('sAbrirTodos').onclick=()=>{let n=0;for(const e of rede) if(e.cmd.fechado){delete e.cmd.fechado;n++} msg(n?`${n} registro(s) aberto(s).`:'Todos já estavam abertos.','ok'); if(n)aoMudar(); simAtualizaJa()};
+  $('sVis').onchange=()=>{sim.vis=$('sVis').value;simPinta();simPainel();aoMudar()};
+  $('sAnim').onchange=()=>{sim.anim=$('sAnim').checked;simMontaPart();simSalvaPrefs()};
+  $('sArr').onchange=()=>{sim.arrows=$('sArr').checked;simMontaPart();simSalvaPrefs()};
+  $('sLabP').onchange=()=>{sim.labP=$('sLabP').checked;simMontaRotulos();simSalvaPrefs()};
+  $('sLabV').onchange=()=>{sim.labV=$('sLabV').checked;simMontaRotulos();simSalvaPrefs()};
+  $('sTransp').onchange=()=>{sim.transp=$('sTransp').checked;simPinta();simMontaPart();simSalvaPrefs()};
+  $('sSpd').oninput=()=>{sim.spd=+$('sSpd').value||1}; $('sSpd').onchange=simSalvaPrefs;
+  $('sRsvEd').onclick=()=>{const e=byId(+$('sRsvSel').value); if(e) editarElemento(e.id)};
+  $('sRsvQin').onchange=()=>{const e=byId(+$('sRsvSel').value); if(!e) return; e.cmd.qin=Math.max(0,+$('sRsvQin').value||0); aoMudar(); simAtualizaJa()};
+  $('sRsvNivel').onchange=()=>{const e=byId(+$('sRsvSel').value); if(!e) return; const d=rsvDadosCmd(e.cmd); simEsvInvalida(); e.cmd.nivel=Math.max(0,Math.min(d.h,+$('sRsvNivel').value||0)); e.rsvAgua(); aoMudar(); simAtualizaJa()};
+  $('sCsv').onclick=simCsv;
+  $('sEsvIni').onclick=()=>{
+    const E=sim.esv; if(!sim.on) return;
+    if(!E.serie||(E.serie.todos&&E.t>=E.serie.total-1e-6)){ if(E.serie){E.t=0;simEsvAplica(null)} E.serie=null; const S0=simEsvCalc2(); if(!S0) return }
+    const S=E.serie;
+    if(S.semFluxo&&S.total<=S.t0&&!sim.esv.rodando){msg('Sem vazão agora ('+S.incompleto+'); a simulação fica aguardando fluxo.','warn')}
+    E.rodando=true; E.ref=0; simEsvPainel(); msg(`Esvaziamento: ${S.todos?'tempo total '+fmtT(S.total):'não esvazia por completo'}.`,'ok');
+  };
+  $('sEsvPausa').onclick=()=>{sim.esv.rodando=false};
+  $('sEsvRein').onclick=()=>{const E=sim.esv; E.rodando=false; E.t=0; simEsvAplica(null); simAtualizaJa()};
+  $('sTipo').onchange=()=>{simMostraTipo();simPainel()};
+  $('sRsvSel').onchange=()=>simPainel();
+  $('sAddRsv').onclick=()=>{
+    const id=+$('sRsvSel').value; if(!id||!byId(id)){msg('Não há reservatório no mapa. Use o botão Reservatório na barra.','warn');return}
+    const nova=simLeFonte(), i=sim.cfg.entradas.findIndex(x=>x.tipo==='rsv'&&+x.id===id); if(i>=0) sim.cfg.entradas[i]=nova; else sim.cfg.entradas.push(nova);
+    sim.semAuto=false; msg(`Reservatório #${id} adicionado como entrada.`,'ok'); aoMudar(); simAtualizaJa();
+  };
+  P.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-act]'); if(!b) return;
+    if(b.dataset.act==='tog'){const e=byId(+b.dataset.id); if(e) simAlterna(e)}
+    else if(b.dataset.act==='delE'){sim.cfg.entradas.splice(+b.dataset.i,1); if(!sim.cfg.entradas.length) sim.semAuto=true; aoMudar(); simAtualizaJa()}
+    else if(b.dataset.act==='edE'){const x=sim.cfg.entradas.splice(+b.dataset.i,1)[0]; if(x){simPoeFonteNoPainel(x); msg('Entrada carregada no formulário: ajuste e marque o ponto de novo.','eco')} aoMudar(); simAtualizaJa()}
+    else if(b.dataset.act==='delc'){sim.cfg.consumos=sim.cfg.consumos.filter(c=>c.node!==b.dataset.k);aoMudar();simAtualizaJa()}
+  });
+  P.addEventListener('change',ev=>{
+    const b=ev.target; if(!b.dataset) return;
+    if(b.dataset.act==='pset'){const e=byId(+b.dataset.id); if(e){e.cmd.pset=Math.max(1,+b.value||30);aoMudar();simAtualizaJa()}}
+    else if(b.dataset.act==='cq'||b.dataset.act==='cp'){const c=sim.cfg.consumos.find(x=>x.node===b.dataset.k); if(c){const v=b.value===''?null:Math.max(0,+b.value); if(b.dataset.act==='cq')c.q=v; else c.p=v; aoMudar(); simAtualizaJa()}}
+  });
+  simSecoes();
+  P.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  P.addEventListener('keydown',ev=>{ev.stopPropagation(); if(ev.key==='Enter'&&ev.target.blur) ev.target.blur()},true);
+  P.addEventListener('focusout',()=>{if(sim.painelPend) setTimeout(()=>{if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pSim')&&document.activeElement.tagName==='INPUT')) simPainel()},0)});
+})();
+
+/* ---------- Exportar DXF / PNG ---------- */
+function baixa(nome,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}
+function cmdDxf(){
+  if(!rede.length){msg('A rede está vazia.','warn');return}
+  const m=v=>(v/100).toFixed(4), L=[], layers=new Set();
+  const lin=(ly,a,b)=>{layers.add(ly);L.push('0','LINE','8',ly,'10',m(a.x),'20',m(a.y),'30',m(a.z),'11',m(b.x),'21',m(b.y),'31',m(b.z))};
+  for(const e of rede){
+    const ly=(e.fam==='TUBO'?'AGUA_TUBO_DN':'AGUA_PECA_DN')+e.dn;
+    if(e.pOut) lin(ly,e.pIn.p,e.pOut.p);
+    if(e.pBr){const mid=e.pIn.p.clone().add(e.pOut?e.pOut.p:e.pBr.p).multiplyScalar(.5); lin('AGUA_DERIV_DN'+e.pBr.dn,mid,e.pBr.p)}
+    else if(!e.pOut) lin(ly,e.pIn.p,e.pIn.p.clone().addScaledVector(e.pIn.d,Math.max(e.len,1)));
+  }
+  const cores=[5,1,3,2,6,4,30,140];
+  const tab=['0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(layers.size)];
+  [...layers].forEach((ly,i)=>tab.push('0','LAYER','2',ly,'70','0','62',String(cores[i%cores.length]),'6','CONTINUOUS'));
+  tab.push('0','ENDTAB','0','ENDSEC');
+  const dxf=['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC',...tab,'0','SECTION','2','ENTITIES',...L,'0','ENDSEC','0','EOF'].join('\r\n');
+  baixa('RedesAgua.dxf',new Blob([dxf],{type:'application/dxf'}));
+  msg(`DXF gerado: ${rede.length} peça(s), unidade metros (eixos da rede, layers por DN).`,'ok');
+}
+function cmdPng(){
+  esconderHover(); renderer.render(scene,camera);
+  renderer.domElement.toBlob(b=>{if(b){baixa('RedesAgua.png',b);msg('Imagem PNG gerada (tela atual).','ok')}else msg('Não foi possível gerar a imagem.','warn')},'image/png');
+}
+
 /* ---------- Inicio ---------- */
 enquadrar(VISTAS.iso);
 msg('RedesAgua Web — todas as medidas em centímetros (cm). Digite REDE (ou use a barra acima); clique em ? para ver os comandos.','eco');
@@ -2039,7 +3246,7 @@ try{
 try{const t=localStorage.getItem(CHAVE_IMG);if(t)carregaImgsDados(JSON.parse(t))}catch(err){console.error(err)}
 pilhaU.length=0; pilhaR.length=0; ultimoSnap=snapRede(); botoesHist();
 promptEl.textContent='Comando:'; inp.focus();
-window.__rede={rede,adicionar,quantitativo,executar,executarTexto,construir,LISTA};
+window.__rede={rede,adicionar,quantitativo,executar,executarTexto,construir,LISTA,sim,simResolver,simLiga,simAtualizaJa,simAlterna};
 
 </script>
 </body>
