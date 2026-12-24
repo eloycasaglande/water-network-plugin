@@ -153,6 +153,7 @@ h3{margin:10px 0 0;font-size:14px}
   <div class="dd"><button class="ddb" aria-haspopup="true" aria-expanded="false" title="Abrir um projeto ou colocar uma planta de fundo">Abrir ▾</button>
     <div class="ddm hide">
       <button data-cmd="ABRIR" title="Abre um projeto (.json) salvo no seu computador">Abrir projeto…</button>
+      <button data-cmd="EXEMPLO" title="Carrega uma rede completa de demonstração (reservatório, adutora, ramais, registros, VRP, ventosa) já com a simulação ligada">Abrir projeto de exemplo</button>
       <button data-cmd="IMAGEM" title="Coloca uma imagem ou PDF (planta) sob a rede, para desenhar por cima; dá para calibrar a escala">Inserir planta de fundo (imagem/PDF)…</button>
     </div>
   </div>
@@ -395,6 +396,7 @@ h3{margin:10px 0 0;font-size:14px}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = id => document.getElementById(id);
 
@@ -500,7 +502,7 @@ function nomeDaPeca(fam,preset,eIn){
 
 /* ---------- Cena ---------- */
 const view=$('view');
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -528,13 +530,24 @@ const raiz=new THREE.Group(); scene.add(raiz);
 const imgGrp=new THREE.Group(); imgGrp.position.z=plano.position.z+0.1; scene.add(imgGrp);
 const imgs=[]; let imgAtual=null, imgSel=false, imgDrag=null, imgNext=1;
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-let atividade=0, ultRender=0;
+controls.enableDamping=true; controls.dampingFactor=0.14; controls.zoomSpeed=1.9; controls.rotateSpeed=0.9; controls.panSpeed=1.2;
+let atividade=0, ultRender=0, imprimindo=false;
+let foco=null, alvoGeral=null;   // foco: transicao suave do centro de rotacao (peca sob o mouse)
 function ajusta(){atividade=performance.now(); const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(ajusta).observe(view); ajusta();
 for(const ev of ['pointermove','pointerdown','wheel','keydown','touchstart','resize']) addEventListener(ev,()=>{atividade=performance.now()},{passive:true});
+// navegacao fluida: enquanto mexe na camera, desenha em resolucao menor (1x); ao parar, volta a nitidez total
+const PR_MAX=Math.min(devicePixelRatio,2), PR_NAV=Math.min(devicePixelRatio,1);
+let navAte=0;
+controls.addEventListener('change',()=>{navAte=performance.now()+220});
+function ajustaPR(nav){
+  const pr=nav?PR_NAV:PR_MAX; if(Math.abs(renderer.getPixelRatio()-pr)<1e-3) return;
+  renderer.setPixelRatio(pr); renderer.setSize(view.clientWidth,view.clientHeight,false);
+}
 (function loop(){
   const t=performance.now(); if(controls.update()) atividade=t;
+  if(foco){const k=Math.min(1,(t-foco.t0)/180), q=1-Math.pow(1-k,3); controls.target.lerpVectors(foco.de,foco.para,q); atividade=t; navAte=t+220; if(k>=1) foco=null}
+  if(!imprimindo) ajustaPR(t<navAte);
   if(simLigada) simFrame();
   // com a tela parada (sem mouse, teclado nem animacao) redesenha so a ~4 quadros/s: poupa CPU/bateria
   if(t-atividade<1500||(simLigada&&sim.anim&&sim.part)||t-ultRender>250){renderer.render(scene,camera);ultRender=t}
@@ -1065,21 +1078,39 @@ function resolve(cmd){
   const port=f.port==='Br'?el.pBr:el.pOut; if(!port) throw new Error('A origem não tem essa saída');
   return {p:port.p.clone(),d:port.d.clone(),dn:port.dn,mat:el.mat,end:port.end,el,port:f.port};
 }
+// junta as malhas de cada peca por material: dezenas de desenhos por peca viram poucos (navegacao bem mais leve)
+function fundeMeshes(e){
+  const g=e.grupo; if(e.fam==='RESERVATORIO') return;
+  g.updateMatrixWorld(true);
+  const inv=g.matrixWorld.clone().invert(), porMat=new Map(), velhos=[];
+  g.traverse(o=>{
+    if(o===g||!o.isMesh||!o.geometry||Array.isArray(o.material)||o.material.transparent||o.renderOrder) return;
+    const ge=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    for(const k of Object.keys(ge.attributes)) if(k!=='position'&&k!=='normal') ge.deleteAttribute(k);
+    ge.clearGroups(); ge.applyMatrix4(inv.clone().multiply(o.matrixWorld));
+    if(!porMat.has(o.material)) porMat.set(o.material,[]); porMat.get(o.material).push(ge); velhos.push(o);
+  });
+  const novos=[];
+  for(const [mat,lista] of porMat){const mg=mergeGeometries(lista,false); if(!mg) return; const m=new THREE.Mesh(mg,mat); m.matrixAutoUpdate=false; novos.push(m)}
+  for(const o of velhos){o.parent.remove(o); if(!Object.values(geoCache).includes(o.geometry)) o.geometry.dispose()}
+  for(const m of novos) g.add(m);
+  g.matrixAutoUpdate=false;
+}
 function adicionar(cmd){
   let src; try{src=resolve(cmd)}catch(err){msg(err.message,'warn');return null}
   if(cmd.id==null) cmd.id=nextId;
   nextId=Math.max(nextId,cmd.id)+1;
   const e=construir(cmd,src);
-  e.grupo.userData.id=e.id;
+  e.grupo.userData.id=e.id; fundeMeshes(e);
   rede.push(e); raiz.add(e.grupo);
-  ajustaPlano();
+  if(!lote) ajustaPlano();      // em lote (abrir/desfazer/editar) ajusta so no fim: evita O(n²)
   if(typeof aoMudar==='function') aoMudar();
   return e;
 }
 function descarta(g){g.traverse(o=>{if(o.geometry&&!Object.values(geoCache).includes(o.geometry))o.geometry.dispose()})}
 function desfazer(){
   const e=rede.pop(); if(!e) return;
-  pintaSel(e,false); raiz.remove(e.grupo); descarta(e.grupo); ajustaPlano();
+  pintaSel(e,false); raiz.remove(e.grupo); descarta(e.grupo); if(!lote) ajustaPlano();
   nextId=e.id; sel.delete(e.id);
   if(typeof aoMudar==='function') aoMudar();
 }
@@ -1167,6 +1198,13 @@ $('orto').classList.add('on'); $('snap').classList.add('on');
 
 /* ---------- Mouse na area de desenho: ponto 3D, orto, snap ---------- */
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+// raio so testa as pecas cuja caixa o raio atravessa (em vez de todas as malhas da rede): clique/hover instantaneos
+function alvosRay(){
+  return raiz.children.filter(g=>{
+    let b=g.userData.box; if(!b){b=g.userData.box=new THREE.Box3().setFromObject(g).expandByScalar(2)}
+    return ray.ray.intersectsBox(b);
+  });
+}
 const canvas=renderer.domElement;
 const guia=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xff8a00,depthTest:false}));
 guia.renderOrder=10; guia.visible=false; scene.add(guia);
@@ -1252,7 +1290,7 @@ let down=null;
 canvas.addEventListener('pointerdown',ev=>{
   down={x:ev.clientX,y:ev.clientY,b:ev.button}; imgDrag=null;
   if(!pend&&ev.button===0&&imgSel&&imgAtual&&imgAtual.vis&&hitImg(ev)===imgAtual){
-    mouseRay(ev); if(ray.intersectObjects(raiz.children,true).length) return;
+    mouseRay(ev); if(ray.intersectObjects(alvosRay(),true).length) return;
     const p=planoImg(ev); if(p) imgDrag={p0:p,x0:imgAtual.x,y0:imgAtual.y};
   }
 });
@@ -1267,7 +1305,7 @@ canvas.addEventListener('pointerup',ev=>{
   if(bt!==0) return;
   if(o.tipo==='tela'){msg((o.msg||'')+' (clique)','eco');fecha({t:'pt',sx,sy});return}
   if(o.tipo==='el'){
-    mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+    mouseRay(ev); const hits=ray.intersectObjects(alvosRay(),true);
     for(const h of hits){let g=h.object;while(g&&g.userData.id==null)g=g.parent;if(g){msg((o.msg||'')+' #'+g.userData.id,'eco');fecha({t:'el',v:g.userData.id});return}}
     msg('Nada selecionado nesse ponto.','warn');return;
   }
@@ -1302,7 +1340,7 @@ function alternaSel(e,soAdd){
 }
 function infoSel(){if(sel.size)msg(sel.size+' selecionado(s). Delete = apagar, Esc = limpar seleção.','eco')}
 function selecionaClique(ev){
-  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true); let el=null;
+  mouseRay(ev); const hits=ray.intersectObjects(alvosRay(),true); let el=null;
   for(const h of hits){let g=h.object;while(g&&g.userData.id==null)g=g.parent;if(g){el=byId(g.userData.id);break}}
   const mais=ev.shiftKey||ev.ctrlKey;
   if(!el){
@@ -1563,7 +1601,7 @@ function cmdLimpar(){if(!rede.length||confirm('Apagar toda a rede?')){limpar();s
 const COMANDOS={
   EDITAR:cmdEditar, REDE:cmdRede, CONTINUAR:cmdContinuar, QUANT:cmdQuant, RESERVATORIO:cmdReservatorio, DXF:cmdDxf, PNG:cmdPng, SIMULAR:()=>simLiga(!sim.on), IMPRIMIR:cmdImprimir, IMPRIMIRPB:cmdImprimirPB,
   VISTA:()=>vista('iso'), PLANTA:()=>vista('planta'), FRENTE:()=>vista('frente'), ZOOM:()=>vista('fit'),
-  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, REFAZER:cmdRefazer, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
+  DESFAZER:cmdDesfazerGeral, U:cmdDesfazerGeral, REFAZER:cmdRefazer, LIMPAR:cmdLimpar, APAGAR:apagarSel, SALVAR:salvarArquivo, ABRIR:()=>$('file').click(), EXEMPLO:()=>cmdExemplo(), IMAGEM:()=>$('fileImg').click(), CALIBRARIMAGEM:cmdCalibrarImg, MOVERIMAGEM:cmdMoverImg, SALVARNAV:salvarLocal, ABRIRNAV:abrirLocal, EXPORTAR:salvarArquivo, IMPORTAR:()=>$('file').click()
 };
 async function executar(nome){
   if(ocupado){msg('Termine ou cancele (Esc) o comando atual.','warn');return}
@@ -1604,6 +1642,7 @@ function enquadrar(dir){
   if(!box.isEmpty()){c=box.getCenter(new THREE.Vector3());rad=Math.max(box.getBoundingSphere(new THREE.Sphere()).radius,20)}
   const dist=rad/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.05;
   camera.position.copy(c).addScaledVector(dir.clone().normalize(),dist);
+  foco=null; alvoGeral=null;
   controls.target.copy(c); camera.near=Math.max(dist/2000,0.1); camera.far=dist*60; camera.updateProjectionMatrix(); controls.update();
 }
 function vista(k){if(k!=='fit')ultimaVista=VISTAS[k];enquadrar(k==='fit'?camera.position.clone().sub(controls.target):VISTAS[k])}
@@ -2023,7 +2062,7 @@ function carregarProjeto(texto){
   if(j.versao<3) throw new Error('arquivo de uma versão antiga (em metros); refaça a rede em cm');
   lote++;
   try{limpar(); for(const c of j.cmds) if(!adicionar(c)) throw new Error('falha ao reconstruir a rede')}
-  finally{lote--; registraHist()}
+  finally{lote--; ajustaPlano(); registraHist()}
   simCarrega(j.sim);
   if(Array.isArray(j.imagens)) carregaImgsDados(j.imagens);
   enquadrar(VISTAS.iso);
@@ -2071,7 +2110,7 @@ function registraHist(){
 function restauraSnap(snap){
   lote++;
   try{ sel.clear(); limpar(); for(const c of JSON.parse(snap)) adicionar(c) }
-  finally{ lote-- }
+  finally{ lote--; ajustaPlano() }
   ultimoSnap=snap; botoesHist(); aoMudar();
 }
 let tAuto=null;
@@ -2108,7 +2147,7 @@ function esconderHover(){if(hovId!=null){pinta(hovId,false);hovId=null}hov.class
 function atualizaHover(){
   hovRaf=0; const ev=hovEv; if(!ev) return;
   if(ev.buttons) {esconderHover();return}
-  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+  mouseRay(ev); const hits=ray.intersectObjects(alvosRay(),true);
   let id=null; for(const h of hits){let g=h.object;while(g&&g.userData.id==null)g=g.parent;if(g){id=g.userData.id;break}}
   if(id!==hovId){if(hovId!=null)pinta(hovId,false);hovId=id;if(id!=null)pinta(id,true)}
   if(id==null){hov.classList.add('hide');return}
@@ -2120,6 +2159,15 @@ function atualizaHover(){
   if(y+hov.offsetHeight>b.height-4) y=ev.clientY-b.top-hov.offsetHeight-12;
   hov.style.left=Math.max(4,x)+'px'; hov.style.top=Math.max(4,y)+'px';
 }
+// botao direito SOBRE uma peca: gira em torno dela; fora de qualquer peca: gira em torno do conjunto, como antes
+function focaEm(p){foco={de:controls.target.clone(),para:p.clone(),t0:performance.now()}}
+canvas.addEventListener('pointerdown',ev=>{
+  if(ev.button!==2) return;
+  mouseRay(ev); let p=null;
+  for(const h of ray.intersectObjects(alvosRay(),true)){let g=h.object;while(g&&g.userData.id==null)g=g.parent;if(g){p=h.point;break}}
+  if(p){ if(!alvoGeral) alvoGeral=(foco?foco.para:controls.target).clone(); focaEm(p) }
+  else if(alvoGeral){ focaEm(alvoGeral); alvoGeral=null }
+},true);
 let hovT=0;
 canvas.addEventListener('pointermove',ev=>{hovEv=ev;const t=performance.now();if(t-hovT>35){hovT=t;atualizaHover()}});
 canvas.addEventListener('pointerleave',()=>{hovEv=null;esconderHover()});
@@ -2198,8 +2246,8 @@ function rsvDadosCmd(c){
   return {vol,h,nivel,hs,area,ret,R,lado,volArm:area*nivel,qin:Math.max(0,+c.qin||0),volUtil:area*Math.max(0,nivel-hs)};
 }
 // nivel usado na simulacao de esvaziamento (nao altera o projeto salvo)
-const NIVEL_SIM=new Map();
-const rsvDados=e=>Object.assign(rsvDadosCmd(NIVEL_SIM.has(e.id)?Object.assign({},e.cmd,{nivel:NIVEL_SIM.get(e.id)}):e.cmd),{zBase:(e.zBase||0)/100});
+const NIVEL_SIM=new Map(), NIVEL_OVR=new Map();   // OVR: nivel temporario so durante um calculo do esvaziamento
+const rsvDados=e=>Object.assign(rsvDadosCmd(NIVEL_OVR.has(e.id)?Object.assign({},e.cmd,{nivel:NIVEL_OVR.get(e.id)}):NIVEL_SIM.has(e.id)?Object.assign({},e.cmd,{nivel:NIVEL_SIM.get(e.id)}):e.cmd),{zBase:(e.zBase||0)/100});
 function rsvTexto(e){
   const d=rsvDados(e);
   const dim=d.ret?`${n2(d.lado)} × ${n2(d.lado)} m`:`Ø ${n2(d.R*2)} m`;
@@ -2279,7 +2327,7 @@ async function cmdReservatorio(){
 /* ---------- Editar elemento existente (sem apagar e recriar) ---------- */
 const MATS_ED=['DEFoFo','FoFo','PVCO','PVC','PEAD','Aluminio'];
 function edGet(o,path){return path.reduce((a,k)=>a==null?a:a[k],o)}
-function edSet(o,path,v){let a=o; for(let i=0;i<path.length-1;i++) a=a[path[i]]; a[path[path.length-1]]=v}
+function edSet(o,path,v){let a=o; for(let i=0;i<path.length-1;i++) a=a[path[i]]; if(v===false) delete a[path[path.length-1]]; else a[path[path.length-1]]=v}
 function edCampos(e){
   const c=e.cmd, F=[], rsv=e.fam==='RESERVATORIO';
   const dnOps=DNs.map(String), endOps=END_LISTA;
@@ -2357,7 +2405,7 @@ async function cmdEditar(){
 }
 canvas.addEventListener('dblclick',ev=>{
   if(ocupado||pend||sim.on) return;   // com a simulacao ligada o clique abre/fecha registro; use EDITAR ou o botao do painel
-  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+  mouseRay(ev); const hits=ray.intersectObjects(alvosRay(),true);
   for(const h of hits){let g=h.object; while(g&&g.userData.id==null) g=g.parent; if(g){editarElemento(g.userData.id);return}}
 });
 
@@ -2441,6 +2489,36 @@ function cholResolve(A,n,b){ // A: matriz densa SPD (Float64Array n*n, destruida
   return x;
 }
 // resolve a rede para: nos com carga fixa (m), demandas (m3/s), trechos fechados/removidos
+/* --- sistema linear esparso (Cholesky/Gauss simetrico com ordem de grau minimo) --- */
+function esparsoPlano(n,comp,idx){
+  const nb=Array.from({length:n},()=>new Set());
+  for(const c of comp){const a=idx[c.A], b=idx[c.B]; if(a!==undefined&&b!==undefined&&a!==b){nb[a].add(b);nb[b].add(a)}}
+  const vivo=new Uint8Array(n).fill(1), ordem=[], est=new Array(n);
+  for(let k=0;k<n;k++){
+    let p=-1, gm=1e9; for(let i=0;i<n;i++) if(vivo[i]&&nb[i].size<gm){gm=nb[i].size;p=i; if(gm<=1) break}
+    const N=[...nb[p]]; est[p]=N; vivo[p]=0; ordem.push(p);
+    for(const u of N){const s=nb[u]; s.delete(p); for(const v of N) if(v!==u) s.add(v)}
+  }
+  return {n,ordem,est};
+}
+function esparsoResolve(plan,rows,b0){
+  const {n,ordem,est}=plan, b=Float64Array.from(b0), x=new Float64Array(n), dg=new Float64Array(n);
+  for(const p of ordem){
+    const rp=rows[p], d=rp.get(p); if(!(d>1e-300)) return null;
+    dg[p]=d; const N=est[p], bp=b[p];
+    for(const u of N){
+      const apu=rp.get(u); if(apu===undefined||apu===0) continue;
+      const f=apu/d; b[u]-=f*bp; const ru=rows[u];
+      for(const v of N){const apv=rp.get(v); if(apv!==undefined) ru.set(v,(ru.get(v)||0)-f*apv)}
+    }
+  }
+  for(let k=n-1;k>=0;k--){
+    const p=ordem[k], rp=rows[p]; let sm=b[p];
+    for(const u of est[p]){const a=rp.get(u); if(a!==undefined) sm-=a*x[u]}
+    x[p]=sm/dg[p];
+  }
+  return x;
+}
 function ggaSistema(g,est){
   const R0=ed=>ed.R, M0=ed=>ed.M;
   const fixed=est.fixed, dem=est.dem, spec=new Set(est.spec||[]);
@@ -2461,13 +2539,13 @@ function ggaSistema(g,est){
     s.clear(); inc.delete(k); const so=inc.get(o); so.delete(e);
     if(!especial.has(o)&&so.size===1) pilha.push(o);
   }
-  const vivos=ed.filter(e=>!podados.some(p=>p.e===e));
+  const podSet=new Set(podados.map(p=>p.e)); const vivos=ed.filter(e=>!podSet.has(e));
   // 3) contracao de nos de grau 2 (trechos em serie somam R e M)
   let comp=vivos.map(e=>({A:e.a,B:e.b,comps:[{ed:e,s:1}],nodes:[e.a,e.b],R:R0(e),M:M0(e)}));
   const rev=c=>{const t=c.A;c.A=c.B;c.B=t;c.comps=c.comps.reverse().map(x=>({ed:x.ed,s:-x.s}));c.nodes=c.nodes.reverse()};
   const cad=new Map(); const cadd=(k,c)=>{let l=cad.get(k); if(!l){l=new Set();cad.set(k,l)} l.add(c)};
   for(const c of comp){cadd(c.A,c);cadd(c.B,c)}
-  let mudou=true;
+  const compSet=new Set(comp); let mudou=true;
   while(mudou){
     mudou=false;
     for(const [v,set] of [...cad.entries()]){
@@ -2476,18 +2554,22 @@ function ggaSistema(g,est){
       if(c1.B!==v) rev(c1); if(c2.A!==v) rev(c2);
       const n={A:c1.A,B:c2.B,comps:c1.comps.concat(c2.comps),nodes:c1.nodes.concat(c2.nodes.slice(1)),R:c1.R+c2.R,M:c1.M+c2.M};
       cad.get(c1.A).delete(c1); cad.get(c2.B).delete(c2); cad.delete(v);
-      if(n.A===n.B){ comp=comp.filter(x=>x!==c1&&x!==c2); mudou=true; continue }
+      compSet.delete(c1); compSet.delete(c2);
+      if(n.A===n.B){ mudou=true; continue }
       cad.get(n.A).add(n); cad.get(n.B).add(n);
-      comp=comp.filter(x=>x!==c1&&x!==c2); comp.push(n); mudou=true;
+      compSet.add(n); mudou=true;
     }
   }
+  comp=[...compSet];
   // 4) Newton (GGA) sobre as cargas dos nos livres
   const livre=[]; const idx={};
   for(const c of comp) for(const k of [c.A,c.B]) if(fixed[k]===undefined&&idx[k]===undefined){idx[k]=livre.length;livre.push(k)}
   const n=livre.length; for(const c of comp) c.Q=1e-3*(c.Q0==null?1:c.Q0);
   const H=new Float64Array(n); let conv=false, it=0;
+  const plan=n?esparsoPlano(n,comp,idx):null;
   for(it=0;it<120;it++){
-    const L=new Float64Array(n*n), rhs=new Float64Array(n);
+    const rows=Array.from({length:n},()=>new Map()), rhs=new Float64Array(n);
+    const addv=(i,j,v)=>{const r=rows[i]; r.set(j,(r.get(j)||0)+v)};
     for(const k of livre) rhs[idx[k]]=-(dem[k]||0);
     const info=comp.map(c=>{
       const q=Math.abs(c.Q), q85=Math.pow(q,0.852), f=(c.R*q85+c.M*q)*c.Q, G=Math.max(1.852*c.R*q85+2*c.M*q,1e-7), w=1/G;
@@ -2495,10 +2577,10 @@ function ggaSistema(g,est){
     });
     comp.forEach((c,i)=>{
       const {f,w}=info[i], corr=c.Q-f*w, ia=idx[c.A], ib=idx[c.B];
-      if(ib!==undefined){rhs[ib]+=corr; L[ib*n+ib]+=w; if(ia===undefined) rhs[ib]+=w*fixed[c.A]; else L[ib*n+ia]-=w}
-      if(ia!==undefined){rhs[ia]-=corr; L[ia*n+ia]+=w; if(ib===undefined) rhs[ia]+=w*fixed[c.B]; else L[ia*n+ib]-=w}
+      if(ib!==undefined){rhs[ib]+=corr; addv(ib,ib,w); if(ia===undefined) rhs[ib]+=w*fixed[c.A]; else addv(ib,ia,-w)}
+      if(ia!==undefined){rhs[ia]-=corr; addv(ia,ia,w); if(ib===undefined) rhs[ia]+=w*fixed[c.B]; else addv(ia,ib,-w)}
     });
-    if(n){const x=cholResolve(L,n,rhs); if(!x) return {falha:'matriz singular'}; for(let i=0;i<n;i++) H[i]=x[i]}
+    if(n){const x=esparsoResolve(plan,rows,rhs); if(!x) return {falha:'matriz singular'}; for(let i=0;i<n;i++) H[i]=x[i]}
     const hd=k=>fixed[k]!==undefined?fixed[k]:H[idx[k]];
     let dmax=0;
     comp.forEach((c,i)=>{const {f,w}=info[i]; const qn=c.Q-(f-(hd(c.A)-hd(c.B)))*w; dmax=Math.max(dmax,Math.abs(qn-c.Q)); c.Q=qn});
@@ -2549,7 +2631,7 @@ function simResolver(){
   for(const s of saidas) if(s.livre&&s.alvo<=1e-9&&g.grau[s.n]===1){const a=g.A.find(x=>x.a===s.n||x.b===s.n); if(a){const A0=Math.PI*a.D*a.D/4; a.M+=1/(2*9.81*A0*A0)}}
   const vrps=g.A.filter(a=>a.tipo==='VRP'); const prv=new Map(vrps.map(a=>[a,{estado:'aberto',Q:0}]));
   const closed=new Set(); let S=null, ultimo=null, convergiu=false, nIt=0;
-  for(let outer=0;outer<80;outer++){
+  for(let outer=0;outer<200;outer++){
     nIt=outer+1;
     const fixed={}, dem={}, removed=new Set(), spec=[];
     for(const x of ent) if(!x.off) fixed[x.n]=zm(x.n)+x.H;
@@ -2580,7 +2662,7 @@ function simResolver(){
       if((S.netOut[x.n]||0)<-1e-9){x.off=true;mudou=true;continue}
       const Q=Math.max(0,(S.netOut[x.n]||0)*1000), qn=Math.max(+x.f.qn||1,1e-6);
       const Hn=Math.max(0,(+x.f.h0||0)-((+x.f.h0||0)-(+x.f.hn||0))*Math.pow(Q/qn,2));
-      if(Math.abs(Hn-x.H)>1e-10){x.H=0.5*x.H+0.5*Hn;mudou=true}
+      if(Math.abs(Hn-x.H)>1e-10){const w=Math.max(0.05,0.5/(1+Math.floor(outer/30)));x.H=(1-w)*x.H+w*Hn;mudou=true}   // amortecimento que diminui se a iteracao oscila
     }
     // VRP: ativa quando a pressao a jusante passaria do ajuste
     for(const a of vrps){
@@ -2714,6 +2796,10 @@ function simMontaRotulos(){
       if(r) t+=` · ${n1(r.q)} L/s`+(f.tipo==='rsv'?(r.rsvD?` · nível ${n2(r.rsvD.nivel)} m`:''):` · ${n1(r.H)} mca`)+(r.cp!=null?` · CP ${n1(r.cp)} m`:'');
       else if(f.tipo==='rsv'){const er=byId(+f.id); if(er) t+=` · nível ${n2(rsvDados(er).nivel)} m`}
       simRotulo('f',t,p,0)}
+    for(const e of rede){ // vazao que ENTRA no reservatorio (reabastecimento): etiqueta no cano/porta de entrada
+      if(e.fam!=='RESERVATORIO'||!e.pIn) continue;
+      const qi=rsvDados(e).qin; if(!(qi>0)) continue;
+      simRotulo('f',`ENTRADA · ${n1(qi)} L/s`,e.pIn.p,0)}
     for(const c of sim.cfg.consumos){const p=ptDe(c.node); if(!p) continue;
       const r=R&&R.ok&&R.saidas.find(x=>x.s.c===c);
       let t='SAÍDA';
@@ -2817,7 +2903,12 @@ function simFrame(){
     S.pts.geometry.attributes.position.needsUpdate=true; S.pts.geometry.attributes.size.needsUpdate=true;
   }
   // rotulos: posicao na tela sem sobreposicao (entrada/saidas tem prioridade; registros so aparecem se couberem)
-  const w=view.clientWidth,h=view.clientHeight,v=new V3(), vis=[];
+  const w=view.clientWidth,h=view.clientHeight;
+  // so refaz a disposicao dos rotulos quando a camera, a janela ou a lista de rotulos mudou (tela parada = custo zero)
+  const ce=camera.matrixWorld.elements, chave=[ce[12],ce[13],ce[14],ce[0],ce[1],ce[2],ce[4],ce[5],ce[6],camera.zoom,camera.aspect,camera.fov,w,h].join();
+  if(sim._lk===sim.labels&&sim._ck===chave) return;
+  sim._lk=sim.labels; sim._ck=chave;
+  const v=new V3(), vis=[];
   for(const l of sim.labels){v.copy(l.p).project(camera); const ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
     if(!ok){l.d.style.display='none';continue}
     l.d.style.display=''; if(!l.w){l.w=l.d.offsetWidth;l.h=l.d.offsetHeight}
@@ -2876,7 +2967,7 @@ function simValvulaEm(ev){
     if(d<bd){bd=d;melhor=e}
   }
   if(melhor) return melhor;
-  mouseRay(ev); const hits=ray.intersectObjects(raiz.children,true);
+  mouseRay(ev); const hits=ray.intersectObjects(alvosRay(),true);
   for(const h of hits.slice(0,6)){let g=h.object;while(g&&g.userData.id==null)g=g.parent;
     if(g){const e=byId(g.userData.id); if(e&&VALV.includes(e.fam)) return e}}
   return null;
@@ -3084,47 +3175,67 @@ function simCsv(){
 }
 /* --- esvaziamento do reservatorio (simulacao ao longo do tempo) --- */
 const fmtT=sg=>{sg=Math.max(0,Math.round(sg)); const h=Math.floor(sg/3600), m=Math.floor(sg%3600/60), x=sg%60; return h>0?`${h} h ${String(m).padStart(2,'0')} min`:(m>0?`${m} min ${String(x).padStart(2,'0')} s`:`${x} s`)};
-sim.esv={rodando:false,t:0,ult:0,serie:null,ref:0};
+sim.esv={rodando:false,t:0,ult:0,serie:null,ref:0,tok:0,calc:false,prog:0};
 function simRsvEntradas(){return rede.filter(e=>e.fam==='RESERVATORIO'&&e.pOut&&sim.cfg.entradas.some(x=>x.tipo==='rsv'&&+x.id===e.id))}
 // integra o nivel no tempo (Heun, passo adaptativo): vazao muda com a pressao; abaixo da saida nada sai
-function simEsvIntegra(){
+// integra o nivel no tempo (Heun com passo adaptativo por erro): vazao muda com a pressao; abaixo da saida nada sai.
+// E um gerador: pode ser executado em fatias (rede grande) sem travar a tela.
+function* simEsvGen(){
   const rs=simRsvEntradas(); if(!rs.length) return {erro:'Nenhum reservatório do mapa está definido como entrada.'};
-  const salvo=new Map(NIVEL_SIM), ant=sim.esv.serie, t0=ant?sim.esv.t:0;
+  const ant=sim.esv.serie, t0=ant?sim.esv.t:0;
   const antV=ant?Object.fromEntries(ant.info.map(x=>[x.id,x.vazio])):{};
   // parte do nivel atual (se a simulacao ja andou) e do instante atual: mexer em registro nao reinicia
   const info=rs.map(e=>{const d=rsvDados(e); return {e,id:e.id,area:d.area,h:d.h,hs:d.hs,qin:d.qin,niv:d.nivel,vol:d.volUtil,vazio:d.nivel<=d.hs+0.001?(antV[e.id]!=null?antV[e.id]:t0):null,q:0}});
   const serie=[]; let t=t0, incompleto=null, semFluxo=false;
+  const cl=x=>Math.min(x.h,Math.max(x.hs,x.niv));
   const taxas=()=>{
-    for(const x of info) NIVEL_SIM.set(x.id,x.niv);
-    const R=simResolver(), out={};
+    for(const x of info) NIVEL_OVR.set(x.id,x.niv);
+    let R; try{R=simResolver()} finally{NIVEL_OVR.clear()}
+    const out={};
     for(const x of info){const r=R.ok?R.entradas.find(y=>y.rsv===x.e):null; x.q=(r&&x.vazio==null)?r.q:0; out[x.id]=x.vazio!=null?0:-(x.q-x.qin)/1000/x.area}
     return out;
   };
   const ponto=()=>({t,niv:Object.fromEntries(info.map(x=>[x.id,x.niv])),q:Object.fromEntries(info.map(x=>[x.id,x.q]))});
-  try{
-    for(let passo=0;passo<600;passo++){
-      const A=taxas(); serie.push(ponto());
-      const ativos=info.filter(x=>x.vazio==null); if(!ativos.length) break;
-      const desc=ativos.filter(x=>A[x.id]<-1e-12);
-      if(!desc.length){incompleto='nenhuma saída consome água (ou o reabastecimento cobre a vazão)';semFluxo=true;break}
-      let dt=Math.max(0.5,Math.min(...desc.map(x=>Math.max(0.05*(x.niv-x.hs),0.002)/(-A[x.id]))));
-      const chega=desc.filter(x=>(x.niv-x.hs-0.001)/(-A[x.id])<=dt*(1+1e-9));
-      if(chega.length) dt=Math.min(...chega.map(x=>(x.niv-x.hs-0.001)/(-A[x.id])));
-      const niv0=info.map(x=>x.niv);
-      for(const x of ativos) x.niv=Math.min(x.h,Math.max(x.hs,x.niv+A[x.id]*dt));
-      const B=taxas();
-      info.forEach((x,i)=>{ if(x.vazio==null){ const rate=(A[x.id]+B[x.id])/2; x.niv=Math.min(x.h,Math.max(x.hs,niv0[i]+rate*dt)) } });
-      t+=dt;
-      for(const x of chega){x.niv=x.hs;x.vazio=t}
-      if(t>1e9){incompleto='tempo muito longo';break}
-      if(passo===599) incompleto='muitos passos (resultado parcial)';
-    }
-  } finally { NIVEL_SIM.clear(); for(const [k,v] of salvo) NIVEL_SIM.set(k,v) }
-  for(const x of info) x.q=0;
-  info.forEach(x=>{x.niv=x.vazio!=null?x.hs:x.niv});
-  serie.push(ponto());
+  let f=0.2, A=taxas(); serie.push(ponto());
+  for(let passo=0;passo<3000;passo++){
+    const ativos=info.filter(x=>x.vazio==null); if(!ativos.length) break;
+    const desc=ativos.filter(x=>A[x.id]<-1e-12);
+    if(!desc.length){incompleto='nenhuma saída consome água (ou o reabastecimento cobre a vazão)';semFluxo=true;break}
+    let dt=Math.max(0.5,Math.min(...desc.map(x=>f*Math.max(x.niv-x.hs,0.01)/(-A[x.id]))));
+    const chega=desc.filter(x=>(x.niv-x.hs-0.001)/(-A[x.id])<=dt*(1+1e-9));
+    if(chega.length) dt=Math.min(...chega.map(x=>(x.niv-x.hs-0.001)/(-A[x.id])));
+    const niv0=info.map(x=>x.niv);
+    for(const x of ativos){x.niv=x.niv+A[x.id]*dt; x.niv=cl(x)}
+    const B=taxas();
+    let err=0; ativos.forEach(x=>{const i=info.indexOf(x); err=Math.max(err,Math.abs(B[x.id]-A[x.id])*dt/2/Math.max(niv0[i]-x.hs,0.05))});
+    if(err>0.004&&dt>1.5&&f>0.004){ info.forEach((x,i)=>x.niv=niv0[i]); f/=2; yield passo; continue }   // passo grande demais: refaz menor
+    info.forEach((x,i)=>{ if(x.vazio==null){ x.niv=niv0[i]+(A[x.id]+B[x.id])/2*dt; x.niv=cl(x) } });
+    t+=dt;
+    for(const x of chega){x.niv=x.hs;x.vazio=t}
+    if(err<0.001) f=Math.min(1,f*1.6);
+    A=taxas(); serie.push(ponto());
+    if(t>1e9){incompleto='tempo muito longo';break}
+    if(passo===2999) incompleto='muitos passos (resultado parcial)';
+    yield passo;
+  }
+  info.forEach(x=>{x.niv=x.vazio!=null?x.hs:x.niv; x.q=0});
+  if(serie[serie.length-1].t!==t||info.some(x=>x.vazio!=null&&serie[serie.length-1].niv[x.id]!==x.hs)) serie.push(ponto());
   const todos=info.every(x=>x.vazio!=null), total=todos?Math.max(...info.map(x=>x.vazio)):t;
   return {serie,info,total,todos,incompleto,semFluxo,t0,t:total};
+}
+function simEsvIntegra(){const g=simEsvGen(); let r; while(!(r=g.next()).done); return r.value}
+// executa o calculo; em redes grandes roda em fatias de ~25 ms para a tela continuar respondendo
+function simEsvCompute(cb){
+  const E=sim.esv, tok=++E.tok; E.calc=true; E.prog=0;
+  const g=simEsvGen(), grande=rede.length>=80;
+  const fim=S=>{ if(tok!==E.tok) return; E.calc=false; cb(S) };
+  const passo=()=>{
+    if(tok!==E.tok) return;
+    const ini=performance.now(); let r;
+    do{ r=g.next(); if(!r.done) E.prog=r.value }while(!r.done&&(!grande||performance.now()-ini<25));
+    if(r.done) fim(r.value); else {simEsvPainel(); setTimeout(passo,0)}
+  };
+  passo();
 }
 function simEsvInterp(S,t){ // niveis e vazoes no instante t
   const a=S.serie; if(t<=a[0].t) return a[0]; if(t>=a[a.length-1].t) return a[a.length-1];
@@ -3146,19 +3257,19 @@ function simEsvCalc2(){
 // mexer em registro/peca durante o esvaziamento: recalcula daqui pra frente, sem voltar ao inicio
 function simEsvRecalc(){
   const E=sim.esv; if(!E.serie) return;
-  const S=simEsvIntegra(); if(S.erro){simEsvInvalida();return}
-  E.serie=S;
+  simEsvCompute(S=>{ if(S.erro){simEsvInvalida();return} E.serie=S; simEsvPainel() });   // o relogio espera o recalculo
 }
 function simEsvInvalida(){
-  if(!sim.esv) return; sim.esv.rodando=false; sim.esv.t=0; sim.esv.serie=null;
+  if(!sim.esv) return; sim.esv.tok++; sim.esv.calc=false; sim.esv.rodando=false; sim.esv.t=0; sim.esv.serie=null;
   if(NIVEL_SIM.size){simEsvAplica(null)}
   if($('sEsvInfo')) $('sEsvInfo').innerHTML='';
 }
 function simEsvPainel(){
   const el=$('sEsvInfo'), E=sim.esv, S=E.serie; if(!el) return;
+  if(E.calc&&!S){el.innerHTML=`<span class="mut">Calculando o esvaziamento… (${E.prog} passos)</span>`;return}
   if(!S){el.innerHTML='<span class="mut">Clique em ▶ para calcular e animar.</span>';return}
   const est=simEsvInterp(S,E.t);
-  let h=`<div>Tempo simulado: <b>${fmtT(E.t)}</b>${S.todos?` de <b>${fmtT(S.total)}</b>`:''}</div>`;
+  let h=(E.calc?`<div class="al">⏳ Recalculando com a mudança… (a simulação espera)</div>`:'')+`<div>Tempo simulado: <b>${fmtT(E.t)}</b>${S.todos?` de <b>${fmtT(S.total)}</b>`:''}</div>`;
   for(const x of S.info){
     const nv=est.niv[x.id], util=Math.max(0,(nv-x.hs))*x.area;
     h+=`<div class="li" style="flex-wrap:wrap"><span><b>#${x.id}</b> nível <b>${n2(nv)} m</b> (${n1(nv/x.h*100)}%)</span><span>${util<=x.area*0.0015?'<span class="al">VAZIO</span>':`restam ${n1(util)} m³ úteis`}</span><span style="flex-basis:100%" class="mut">vazão ${n2(est.q[x.id]||0)} L/s · saída a ${n2(x.hs)} m (abaixo disso nada sai)${x.vazio!=null?` · esvazia em <b>${x.vazio===0?'0 s':fmtT(x.vazio)}</b> (volume útil ${n1(x.vol)} m³)`:''}</span></div>`;
@@ -3169,7 +3280,7 @@ function simEsvPainel(){
   el.innerHTML=h;
 }
 function simEsvTick(dtReal){
-  const E=sim.esv; if(!E.rodando||!E.serie) return;
+  const E=sim.esv; if(!E.rodando||!E.serie||E.calc) return;
   const S=E.serie, vel=$('sEsvVel').value, mult=vel==='auto'?Math.max(1,(S.total-S.t0)/30):+vel;
   E.t=S.semFluxo?E.t+dtReal*mult:Math.min(S.total,E.t+dtReal*mult);   // sem vazao (registro fechado): o relogio segue e espera reabrir
   const est=simEsvInterp(S,E.t); simEsvAplica(est);
@@ -3215,14 +3326,20 @@ function simLiga(on){
   $('sRsvNivel').onchange=()=>{const e=byId(+$('sRsvSel').value); if(!e) return; const d=rsvDadosCmd(e.cmd); simEsvInvalida(); e.cmd.nivel=Math.max(0,Math.min(d.h,+$('sRsvNivel').value||0)); e.rsvAgua(); aoMudar(); simAtualizaJa()};
   $('sCsv').onclick=simCsv;
   $('sEsvIni').onclick=()=>{
-    const E=sim.esv; if(!sim.on) return;
-    if(!E.serie||(E.serie.todos&&E.t>=E.serie.total-1e-6)){ if(E.serie){E.t=0;simEsvAplica(null)} E.serie=null; const S0=simEsvCalc2(); if(!S0) return }
-    const S=E.serie;
-    if(S.semFluxo&&S.total<=S.t0&&!sim.esv.rodando){msg('Sem vazão agora ('+S.incompleto+'); a simulação fica aguardando fluxo.','warn')}
-    E.rodando=true; E.ref=0; simEsvPainel(); msg(`Esvaziamento: ${S.todos?'tempo total '+fmtT(S.total):'não esvazia por completo'}.`,'ok');
+    const E=sim.esv; if(!sim.on||E.calc) return;
+    const comecar=()=>{
+      const S=E.serie;
+      if(S.semFluxo&&S.total<=S.t0&&!E.rodando){msg('Sem vazão agora ('+S.incompleto+'); a simulação fica aguardando fluxo.','warn')}
+      E.rodando=true; E.ref=0; simEsvPainel(); msg(`Esvaziamento: ${S.todos?'tempo total '+fmtT(S.total):'não esvazia por completo'}.`,'ok');
+    };
+    if(!E.serie||(E.serie.todos&&E.t>=E.serie.total-1e-6)){
+      if(E.serie){E.t=0;simEsvAplica(null)} E.serie=null; E.t=0;
+      simEsvCompute(S=>{ if(S.erro){msg(S.erro,'warn');simEsvPainel();return} E.serie=S; comecar() });
+      simEsvPainel();
+    } else comecar();
   };
   $('sEsvPausa').onclick=()=>{sim.esv.rodando=false};
-  $('sEsvRein').onclick=()=>{const E=sim.esv; E.rodando=false; E.t=0; simEsvAplica(null); simAtualizaJa()};
+  $('sEsvRein').onclick=()=>{const E=sim.esv; E.tok++; E.calc=false; E.rodando=false; E.t=0; E.serie=null; simEsvAplica(null); simAtualizaJa(); simEsvPainel()};
   $('sTipo').onchange=()=>{simMostraTipo();simEdAplica();simPainel()};
   for(const id of ['sNivel','sPext','sCext','sH0','sHn','sQn','sQmax']) $(id).addEventListener('change',simEdAplica);
   $('sEdFim').onclick=simEdFim;
@@ -3286,7 +3403,109 @@ try{
 try{const t=localStorage.getItem(CHAVE_IMG);if(t)carregaImgsDados(JSON.parse(t))}catch(err){console.error(err)}
 pilhaU.length=0; pilhaR.length=0; ultimoSnap=snapRede(); botoesHist();
 promptEl.textContent='Comando:'; inp.focus();
-window.__rede={rede,adicionar,quantitativo,executar,executarTexto,construir,LISTA,sim,simResolver,simLiga,simAtualizaJa,simAlterna};
+/* ---------- Projeto de exemplo (rede complexa pronta para simular) ---------- */
+function montarExemplo(){
+  const cmds=[]; let nid=0;
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+  const mais=(p,d,k)=>[p[0]+d[0]*k,p[1]+d[1]*k,p[2]+d[2]*k];
+  // c = ponta livre atual: {id,port,d,p,dn,fim}; cada passo devolve a nova ponta
+  const em=(c,cmd,port,r)=>{cmd.id=++nid;cmd.fonte={id:c.id,port:c.port};cmds.push(cmd);return Object.assign({},c,{id:nid,port:port||'Out'},r)};
+  const paraFlange=c=>{ // garante flange na ponta atual
+    if(c.fim==='FLANGE') return c;
+    const bolsa=c.fim==='PONTA';
+    return em(c,{tipo:'RETA',preset:bolsa?'BOLSAFLANGE':'RETA',dn:c.dn,eIn:bolsa?'BOLSA':'PONTA',eOut:'FLANGE',len:400},'Out',{fim:'FLANGE',p:mais(c.p,c.d,40)});
+  };
+  const paraPonta=c=>c.fim!=='FLANGE'?c:em(c,{tipo:'RETA',preset:'PONTAFLANGE',dn:c.dn,eIn:'FLANGE',eOut:'PONTA',len:400},'Out',{fim:'PONTA',p:mais(c.p,c.d,40)});
+  const tubo=(c,m)=>{ // m em metros; barras de 6 m
+    c=paraPonta(c); let resto=m*100, primeiro=true;
+    while(resto>1e-6){
+      const len=Math.min(600,resto); resto-=len;
+      const cmd={tipo:'TUBO',dn:c.dn,len}; if(c.fim==='PONTA') cmd.eIn='BOLSA';
+      c=em(c,cmd,'Out',{fim:'PONTA',p:mais(c.p,c.d,len)});
+    }
+    return c;
+  };
+  const curva=(c,ang,para)=>{ // gira 'ang' graus em direção ao vetor 'para'
+    c=paraPonta(c);
+    const k=dot(para,c.d), pc=unit([para[0]-c.d[0]*k,para[1]-c.d[1]*k,para[2]-c.d[2]*k]), a=ang*Math.PI/180;
+    const d1=unit(c.d.map((x,i)=>x*Math.cos(a)+pc[i]*Math.sin(a)));
+    return em(c,{tipo:'CURVA',dn:c.dn,ang,dirVec:para,eIn:'BOLSA',eOut:'BOLSA'},'Out',{fim:'BOLSA',d:d1});
+  };
+  const peca=(c,cmd,extra)=>{c=paraFlange(c);return em(c,Object.assign({dn:c.dn,eIn:'FLANGE',eOut:'FLANGE'},cmd),'Out',Object.assign({fim:'FLANGE'},extra||{}))};
+  const registro=(c,fechado)=>peca(c,fechado?{tipo:'REGISTRO',fechado:true}:{tipo:'REGISTRO'});
+  const vrp=(c,pset)=>peca(c,{tipo:'VRP',pset});
+  const reducao=(c,dn2)=>peca(c,{tipo:'REDUCAO',preset:'REDUCAO',dn2},{dn:dn2});
+  const Z=[0,0,1];
+  const te=(c,lado,dnBr)=>{ // devolve {run, br}
+    c=paraFlange(c);
+    const b=lado==='Esquerda'?unit(cross(Z,c.d)):lado==='Direita'?unit(cross(c.d,Z)):lado==='Cima'?[0,0,1]:[0,0,-1];
+    const run=em(c,{tipo:'TE',dn:c.dn,dn2:dnBr,eIn:'FLANGE',eOut:'FLANGE',eBr:'FLANGE',dir:lado},'Out',{fim:'FLANGE',p:mais(c.p,c.d,60)});
+    const br=Object.assign({},run,{port:'Br',d:b,dn:dnBr,fim:'FLANGE',p:mais(c.p,c.d,30)});
+    return {run,br};
+  };
+  const ventosa=(c)=>peca(c,{tipo:'VENTOSA',eOut:undefined});
+  const L=[1,0,0],N=[0,1,0],S=[0,-1,0],E=L,Wd=[-1,0,0],DN=[0,0,-1],UP=[0,0,1];
+  const consumos=[], fim=(c,q,p)=>{consumos.push({node:c.id+':'+c.port,q,p})};
+
+  // Reservatório apoiado (500 m³), base na cota 55 m, saída para leste
+  const rsv={id:++nid,tipo:'RESERVATORIO',dn:300,forma:'CIL',vol:500,h:5,nivel:4.5,hs:0.3,qin:30,dirVec:[1,0,0],fonte:{start:{p:[0,0,5500],d:[1,0,0],dn:300,mat:'DEFoFo'}}};
+  cmds.push(rsv);
+  let c={id:rsv.id,port:'Out',d:[1,0,0],p:[0,0,5500],dn:300,fim:'FLANGE'};
+
+  // ADUTORA PRINCIPAL DN300
+  c=tubo(c,40); c=registro(c);                       // registro de saída do reservatório
+  c=tubo(c,80);
+  c=curva(c,11.25,DN); c=tubo(c,120);               // descida em declive
+  c=curva(c,11.25,UP); c=tubo(c,30);
+  // Tê A: ramal Norte DN200
+  let t=te(c,'Esquerda',200); c=t.run; let b=t.br;
+  b=registro(b); b=tubo(b,100);
+  b=curva(b,11.25,UP); b=tubo(b,60); b=curva(b,11.25,DN); b=tubo(b,20);   // ponto alto
+  t=te(b,'Cima',50); b=t.run; ventosa(t.br);                               // ventosa no ponto alto
+  b=curva(b,90,E); b=tubo(b,60);
+  t=te(b,'Esquerda',100); b=t.run; let b2=t.br;                            // Tê B: ramal DN100
+  b2=registro(b2); b2=tubo(b2,60); fim(b2,8,10);
+  b=registro(b); b=tubo(b,50); b=reducao(b,150); b=tubo(b,40); fim(b,10,10);
+
+  // adutora segue
+  c=tubo(c,120); c=registro(c); c=tubo(c,30);
+  // Tê D: ramal Sul DN150 (zona baixa com VRP)
+  t=te(c,'Direita',150); c=t.run; b=t.br;
+  b=registro(b); b=tubo(b,40);
+  b=curva(b,11.25,DN); b=tubo(b,100); b=curva(b,11.25,UP); b=tubo(b,15);
+  b=vrp(b,25); b=tubo(b,30);
+  t=te(b,'Esquerda',100); b=t.run; b2=t.br;                                // leste (virando de sul p/ leste = Esquerda)
+  b2=registro(b2); b2=tubo(b2,50); fim(b2,8,10);
+  b=tubo(b,40); b=registro(b); b=tubo(b,60);
+  t=te(b,'Direita',100); b=t.run; b2=t.br;                                 // oeste
+  b2=tubo(b2,45); fim(b2,6,10);
+  b=tubo(b,50); fim(b,8,10);
+
+  // adutora principal: redução para DN200 e zona leste
+  c=tubo(c,100); c=reducao(c,200); c=tubo(c,60);
+  t=te(c,'Esquerda',150); c=t.run; b=t.br;                                 // Tê G: ramal Norte-Leste DN150
+  b=registro(b); b=tubo(b,70);
+  t=te(b,'Direita',100); b=t.run; b2=t.br;                                 // sai leste
+  b2=tubo(b2,40); fim(b2,7,10);
+  b=tubo(b,50); b=curva(b,90,Wd); b=tubo(b,45); fim(b,7,10);
+  c=tubo(c,50);
+  t=te(c,'Direita',100); c=t.run; b=t.br;                                  // Tê I: ramal de reserva (registro FECHADO)
+  b=registro(b,true); b=tubo(b,50); fim(b,5,10);
+  c=tubo(c,40); c=registro(c); c=tubo(c,60); fim(c,12,15);
+
+  return {app:'RedesAgua-Web',versao:3,unidade:'cm',cmds,sim:{entradas:[{tipo:'rsv',id:rsv.id,node:rsv.id+':Out',qmax:null}],consumos}};
+}
+function cmdExemplo(){
+  if(rede.length&&!confirm('Abrir o projeto de exemplo? A rede atual será substituída (dá para desfazer).')) return;
+  try{carregarProjeto(JSON.stringify(montarExemplo())); if(!sim.on) simLiga(true);
+    msg(`Exemplo aberto: reservatório, adutora DN300, ramais, registros, VRP e ventosa (${rede.length} elementos). Simulação ligada: clique nos registros para abrir/fechar. O registro do ramal de reserva está fechado.`,'ok')}
+  catch(err){msg('Não foi possível montar o exemplo: '+err.message,'warn');console.error(err)}
+}
+
+if(location.hash==='#exemplo') setTimeout(cmdExemplo,300);
+window.__rede={rede,montarExemplo,cmdExemplo,adicionar,quantitativo,executar,executarTexto,construir,LISTA,sim,simResolver,simLiga,simAtualizaJa,simAlterna};
 
 </script>
 </body>
